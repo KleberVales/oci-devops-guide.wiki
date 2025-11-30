@@ -287,9 +287,41 @@ example.com.server: |
 - Apply the ConfigMap:
 
 ```bash
+
 kubectl apply -f coredns-custom.yaml
 
 ```
+
+- Verify that the ConfigMap is correct:
+
+
+```bash
+
+kubectl get configmap coredns-custom -n kube-system -o yaml
+
+```
+
+- Force a CoreDNS reload by deleting the pods:
+
+```bash
+
+kubectl delete pod -n kube-system -l k8s-app=kube-dns
+
+```
+
+### 🌍 External DNS
+
+External DNS is an add-on that automates the creation and updating of DNS records in external providers (e.g., OCI DNS). It is not a DNS server, but a configuration tool. To expose services, simply add the annotation:
+
+
+```yaml
+metadata:
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: meuapp.exemplo.com
+
+```
+
+
 
 
 
