@@ -49,6 +49,11 @@ containers:
 
 2. Reference the secret created for authentication:
 
+```yaml
+imagePullSecrets:
+  - name: ocirsecret
+```
+
 
 
 
