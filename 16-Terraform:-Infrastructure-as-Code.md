@@ -184,6 +184,7 @@ Variables are referenced with the prefix var. within resource blocks.
 Example usage in an OCI Instance resource:
 
 ```Hcl
+
 resource "oci_core_instance" "example_instance" {
   availability_domain = var.availability_domain
   compartment_id      = var.compartment_ID
@@ -191,6 +192,502 @@ resource "oci_core_instance" "example_instance" {
 }
 
 ```
+
+This ensures the instance is created in the compartment and availability domain defined dynamically.
+
+### 📂 terraform.tfvars File
+
+- The terraform.tfvars file is used to assign values to variables.
+- It separates configuration data from infrastructure code, keeping files cleaner and more organized.
+
+Example of terraform.tfvars:
+
+```Hcl
+
+compartment_ID       = "ocid1.compartment.oc1..aaaaexample"
+availability_domain  = "Uocm:PHX-AD-1"
+
+```
+
+These values are automatically applied to the variables defined in the code.
+
+### ✅ Benefits of Using Variables
+
+- Flexibility: easy adaptation to different environments (dev, test, prod).
+- Reuse: avoids code duplication.
+- Simplified maintenance: centralized changes in variables, without directly modifying resources.
+- Scalability: facilitates adjustments in large infrastructures.
+
+# Provider
+
+### 📌 Overview
+
+A Terraform provider is a plugin that allows Terraform to interact with a specific infrastructure platform — such as Oracle Cloud Infrastructure (OCI), Docker, or on-premises environments. Providers are essential components that function as a bridge between Terraform configuration files and the services you want to manage.
+
+Each provider implements its own set of resources, data sources, and specific functionalities, allowing you to control and automate infrastructure in a consistent and centralized manner.
+
+### 🧭 Provider Types
+
+1. Cloud Providers
+   - Interact with cloud platforms like OCI, AWS, Google Cloud, among others.
+   - Allow management of VMs, networks, storage, and other cloud resources.
+
+2. On-Premises Providers
+   - Support local infrastructure with tools like VMware, OpenStack, and Docker.
+   - Automate physical and virtual resources in private data centers.
+
+3. Specialized Providers
+   - Manage specific services such as:
+      - DNS
+      - Databases (MySQL, PostgreSQL)
+      - CDNs
+      - Monitoring tools (Prometheus)
+   - Expand Terraform usage beyond traditional infrastructure.
+
+### ⚙️ Provider Configuration
+
+- 🔹 required_providers Block
+
+Defines the logical name of the provider and its source:
+
+```Hcl
+
+terraform {
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = ">= 4.0.0"
+    }
+  }
+}
+
+```
+
+source: indicates where to find the plugin (Terraform Registry, private repository, etc.).
+
+version: ensures compatibility and stability by defining the desired version.
+
+- 🔹 provider Block
+
+Contains authentication and configuration details:
+
+```Hcl
+
+provider "oci" {
+  tenancy_ocid     = var.tenancy_ocid
+  user_ocid        = var.user_ocid
+  fingerprint      = var.fingerprint
+  private_key_path = var.private_key_path
+  region           = var.region
+}
+
+```
+
+- Values can be defined directly or referenced via terraform.tfvars.
+- Token-based authentication can also be used by changing parameters as needed.
+
+### ✅ Best Practices
+
+- Always define the provider identifier correctly to ensure Terraform locates and uses the appropriate plugin.
+- Use versioning to avoid incompatibilities in collaborative environments.
+- Centralize credentials and sensitive parameters in files like terraform.tfvars to facilitate maintenance.
+
+### 🎯 Conclusion
+
+Understanding and correctly configuring providers is fundamental to leveraging Terraform's full potential. They allow you to manage a wide range of resources — in cloud, on-premises, or specialized services — from a single configuration file, promoting automation, consistency, and scalability.
+
+# Resources
+
+### 📌 Overview
+
+In Terraform, resources are the fundamental building blocks used to construct and manage infrastructure components. They represent services and elements like virtual machines, networks, storage volumes, databases, and much more. Each resource is defined declaratively, specifying the desired state of the infrastructure.
+
+### 🧩 Resource Types
+
+Resources can be grouped into categories, each with distinct purposes:
+
+- Compute: virtual machine instances, containers, etc.
+- Network: VCNs, subnets, gateways, security rules.
+- Storage: block volumes, object buckets, files.
+- These groups are often organized under the core prefix, such as in oci_core_instance.
+
+### ⚙️ Resource Block Structure
+
+```Hcl
+
+resource "oci_core_instance" "example_instance" {
+  availability_domain = var.availability_domain
+  compartment_id      = var.compartment_ID
+  shape               = "VM.Standard2.1"
+  metadata = {
+    ssh_authorized_keys = file("~/.ssh/id_rsa.pub")
+  }
+  # outros atributos...
+}
+
+```
+
+- resource: keyword that starts the block.
+- "oci_core_instance": resource type (compute instance in OCI).
+- "example_instance": unique resource name within the configuration.
+- Attributes: key-value pairs that define resource properties.
+   - Can be required or optional, depending on the type.
+- metadata: additional block for extra configurations, such as SSH keys.
+
+# Outputs
+
+### 📌 Overview
+
+In Terraform, the concept of outputs allows extracting and displaying information from provisioned resources after applying configurations. Outputs are defined in configuration files to make resource attributes or values externally accessible or referenceable by other parts of the infrastructure.
+
+### 🧩 Purpose of Outputs
+
+- Display important values after provisioning (e.g., IDs, IPs, names).
+- Share data between modules or between different configurations.
+- Facilitate integration with external scripts or automation tools.
+- Assist in debugging and understanding the current state of infrastructure.
+
+### ⚙️ Usage Example
+
+- 🔹 Resource Block
+
+```Hcl
+
+resource "oci_core_subnet" "example_subnet" {
+  # configurações do subnet...
+}
+
+resource "oci_core_instance" "example_instance" {
+  subnet_id      = oci_core_subnet.example_subnet.id
+  compartment_id = var.compartment_ID
+  # outras configurações...
+}
+
+```
+
+The example_instance resource dynamically references the created subnet ID, ensuring Terraform manages dependencies correctly.
+
+- 🔹 Output Block
+
+```Hcl
+
+output "subnet_id" {
+  value = oci_core_subnet.example_subnet.id
+}
+
+```
+
+- 🔹 Output Block
+
+```Hcl
+
+output "subnet_id" {
+  value = oci_core_subnet.example_subnet.id
+}
+
+```
+
+- After applying the configuration (terraform apply), Terraform will display the subnet ID as a result.
+- This is useful for post-provisioning summary or for use in external scripts.
+
+### ✅ Benefits
+
+- Automation: facilitates using values in CI/CD pipelines.
+- Organization: separates infrastructure logic from data presentation.
+- Flexibility: allows reusing values without code duplication.
+
+### 🎯 Conclusion
+
+Outputs are a powerful tool for summarizing, sharing, and connecting resources inside and outside Terraform. By using outputs correctly, you improve the maintenance, integration, and traceability of your infrastructure as code.
+
+# Modules
+
+### 📌 Overview
+
+Modules in Terraform are self-contained packages of configurations that group related resources. They allow encapsulating and reusing infrastructure components, making your configurations more modular, organized, and easier to maintain.
+
+### 🧩 Module Structure
+
+A typical module contains:
+
+- Input variables (variables.tf) → make the module flexible and reusable.
+- Resources (main.tf) → define infrastructure components.
+- Outputs (outputs.tf) → expose useful information after provisioning.
+
+Example module located in modules/compute-instance/main.tf:
+
+- Defines variables like instance_name, image_ID, and subnet_ID.
+- Creates an OCI instance called example_instance, using variable values.
+
+### 🔗 Using Module in Main File
+
+In the main.tf file at the project root:
+
+```Hcl
+
+module "compute_instance" {
+  source         = "./modules/compute-instance"
+  instance_name  = "web-server"
+  image_ID       = "ocid1.image.oc1..example"
+  subnet_ID      = "ocid1.subnet.oc1..example"
+}
+
+``` 
+
+- The module block references the module path.
+- Provided values are passed to the module variables.
+- The example_instance resource will be created based on these values.
+
+### ✅ Module Benefits
+
+- Reuse: use the same module in different environments (dev, test, prod).
+- Standardization: maintains consistency in resource creation.
+- Simplified maintenance: changes in the module propagate to all uses.
+- Scalability: facilitates infrastructure growth with less effort.
+
+### 🎯 Conclusion
+
+By encapsulating components in modules, you transform your infrastructure into more scalable, reusable, and reliable code. Modules are ideal for teams seeking organization and efficiency in managing complex environments.
+
+# State
+
+### 📌 Overview
+
+Terraform state is a critical part of Terraform's operation. It maintains the mapping between configuration files and actual resources created in the infrastructure. The default state file is called terraform.tfstate and is essential for Terraform to know what already exists, what needs to be updated, and what should be destroyed.
+
+### 🧩 State File Structure
+
+The state file is a JSON that contains:
+
+- Terraform version information.
+- Managed resources and their attributes.
+- Configurations and parameters used in creation.
+- Metadata and dependencies between resources.
+
+This detail allows Terraform to understand the current infrastructure and plan changes accurately.
+
+### 🔄 State File Functions
+
+- Current state tracking: maintains information about all created resources.
+- Dependency management: ensures resources are created, updated, or destroyed in correct order.
+- Concurrency control: uses state locking to prevent multiple operations from executing simultaneously on the same file, preventing conflicts.
+
+### 🔐 State File Security
+
+- The file may contain sensitive data (resource attributes, credentials, metadata).
+- Should be protected against unauthorized access.
+- Remote storage is recommended for enhanced security and collaboration.
+
+### 🌐 Remote Storage
+
+Terraform supports backends to store the state file remotely, such as:
+
+- OCI Object Storage Buckets
+- OCI Resource Manager
+- HashiCorp Cloud
+
+Benefits:
+
+- Enhanced security (encryption and access control).
+- Team collaboration (shared and secure access).
+- Disaster recovery (backup and versioning).
+
+# Preparing the Environment
+
+### 📌 Overview
+
+Before creating your first Terraform configuration with Oracle Cloud Infrastructure (OCI), you need to prepare the environment. This process ensures Terraform is installed correctly and authentication with OCI is configured securely and efficiently.
+
+### 🖥️ Terraform Installation
+
+- Download: get the appropriate Terraform package for your operating system.
+- Extraction: uncompress downloaded files.
+- PATH: add Terraform binary to system PATH for terminal access.
+- Verification: execute terraform version to confirm installation.
+
+### ☁️ Using OCI Cloud Shell
+
+- Cloud Shell is a browser-based shell environment, pre-configured with Terraform.
+- It comes integrated with your OCI tenancy, ready for immediate use.
+- In this course, examples use Cloud Shell to simplify step reproduction.
+
+### 🔑 Parameter Evaluation Order in Terraform
+
+Terraform checks authentication parameters in the following priority order:
+
+1. Configuration in provider block → highest priority.
+2. Environment variables (e.g., export OCI_TENANCY_OCID=...).
+3. Non-default profile in OCI configuration file (e.g., dev).
+4. DEFAULT profile in OCI configuration file → used as fallback.
+
+### 🐧 Linux Example
+
+- Export environment variables directly:
+
+```bash
+
+export OCI_TENANCY_OCID="ocid1.tenancy.oc1..example"
+export OCI_USER_OCID="ocid1.user.oc1..example"
+export OCI_REGION="us-ashburn-1"
+
+```
+
+- These variables can also be defined in bash profiles for automatic loading.
+
+### 🪟 Windows Example
+
+- Set environment variables via PowerShell or System Settings.
+
+### 🔐 Authentication with Security Token
+
+- Security token can be used instead of API keys.
+- The provider block becomes simpler since the token already contains necessary credentials.
+- The token automatically expires after a period, ensuring additional security.
+
+# Terraform Workflow
+
+### 📌 Overview
+
+In this lesson, we learned how to create the first Terraform configuration in Oracle Cloud Infrastructure (OCI) and navigate the basic Terraform workflow. The process involves everything from writing the configuration file to creating and destroying resources, ensuring a complete infrastructure as code provisioning cycle.
+
+### 🧩 Terraform Workflow Structure
+
+1. Terraform Configuration File (main.tf)
+   - File written in HCL (HashiCorp Configuration Language).
+   - Contains provider blocks, resources, and variables.
+   - Initial example: creating a VCN (Virtual Cloud Network) in OCI.
+
+2. terraform init
+   - Initializes the working environment.
+   - Downloads necessary providers (e.g., oracle/oci).
+   - Creates .terraform folder and log files.
+
+3. terraform plan
+   - Compares configuration with current infrastructure state.
+   - Generates an execution plan showing what will be created, changed, or destroyed.
+   - Example: plan indicating creation of 1 resource (VCN).
+
+4. terraform apply
+   - Applies changes described in the plan.
+   - Creates, updates, or removes resources to align infrastructure with code.
+   - Requires confirmation with "yes".
+   - Displays OCID of created resource (e.g., VCN01).
+
+5. terraform destroy
+   - Removes all resources defined in configuration.
+   - Reads state file and ensures correct destruction order.
+   - Requires confirmation with "yes".
+   - Example: removal of previously created VCN.
+
+### 🖥️ OCI Cloud Shell Demonstration
+
+- Using Code Editor in OCI Console to create iac directory and main.tf file.
+- Initial provider block configuration (with commented lines for Cloud Shell).
+- Creation of oci_core_virtual_network resource with parameters:
+   - compartment_id (iac compartment OCID).
+   - cidr_block, dns_label and display_name.
+- Execution of init, plan, apply, and destroy commands directly in Cloud Shell.
+
+# Change Infrastructure - Updating Your Configuration Files
+
+### 📌 Overview
+
+In this lesson, we learned how to modify Terraform configurations to add more resources, improve reusability, and increase infrastructure management capability. The process involves:
+
+- Using variables.
+- Separating main.tf file into multiple files (variables.tf, provider.tf, etc.).
+- Creating a terraform.tfvars file to store environment-specific values.
+- Implementing modules to encapsulate and reuse resources.
+
+### 🗂️ File Organization
+
+- main.tf → contains main configuration (providers, resources, modules).
+- variables.tf → defines variables like region, compartment_ocid, vcn01_cidr_block, vcn01_display_name.
+- provider.tf → stores provider configuration block.
+- terraform.tfvars → contains values assigned to variables, allowing reuse in different environments.
+
+Terraform automatically combines all .tf files in the directory before applying, ensuring correct order.
+
+### 🔧 Using Variables
+
+- We replaced fixed values with variables (var.region, var.compartment_ocid, etc.).
+- This increases flexibility and facilitates maintenance.
+- The terraform.tfvars file allows defining different values for each environment (e.g., dev, test, prod).
+
+### 📦 Introduction to Modules
+
+- We created a vcn_module directory to encapsulate VCN (Virtual Cloud Network) creation.
+- Module structure:
+   - main.tf → defines the resource (oci_core_virtual_network).
+   - variables.tf → declares variables used within the module.
+   - outputs.tf → exposes values that can be reused outside the module (e.g., VCN OCID).
+- In the root main.tf, we replaced the resource block with module invocation:
+
+```Hcl
+module "vcn01" {
+  source              = "./vcn_module"
+  compartment_ocid    = var.compartment_ocid
+  vcn01_cidr_block    = var.vcn01_cidr_block
+  vcn01_display_name  = var.vcn01_display_name
+}
+```
+
+### 🔄 Workflow Execution
+
+1. terraform init → re-executed after introducing modules, to validate and download dependencies.
+2. terraform plan → shows execution plan, now based on the module.
+3. terraform apply → creates the VCN as defined in the module.
+4. Module reuse → we copied the module invocation to create a second VCN (vcn02), this time passing values directly in the module block.
+
+### ✅ Conclusion
+
+- Separating files (main.tf, variables.tf, provider.tf, terraform.tfvars) improves organization and readability.
+- Using variables and tfvars allows reuse and flexibility across environments.
+- Creating modules promotes standardization, reuse, and infrastructure scalability.
+- This is the first step toward exploring more advanced features, such as OCI Resource Manager.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
