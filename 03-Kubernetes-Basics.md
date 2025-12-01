@@ -215,7 +215,7 @@ Kubernetes offers various advanced features for managing containerized applicati
 - Volume Management → ensures data persistence even if pods are restarted.
 - Resource Usage Monitoring → monitors CPU, memory consumption and associated costs.
 
-# 6. Demo: Kubernetes Basic Commands - I
+# 6. Kubernetes Basic Commands
 
 When working with Kubernetes, we mainly use the kubectl command-line tool.
 With it, you can interact with the cluster, inspect resources, create or remove objects, and perform maintenance operations.
