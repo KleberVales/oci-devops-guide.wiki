@@ -1,4 +1,20 @@
 # DevOps: Overview
+# OCI DevOps Service
+# Case Study – I: Migrating and Modernizing the Vision Stays Website on OCI
+## What is Cloud Native
+## Project Phases
+
+
+
+
+
+
+
+
+
+
+
+# DevOps: Overview
 
 DevOps emerged as a solution to overcome the challenges created by the separation between Development (Dev) and Operations (Ops) teams, who traditionally worked in silos, leading to delays, production failures, and internal conflicts.
 
