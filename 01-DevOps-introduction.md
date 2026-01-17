@@ -1,8 +1,15 @@
-# DevOps: Overview
+# DevOps
 # OCI DevOps Service
 # Case Study – I: Migrating and Modernizing the Vision Stays Website on OCI
 ## What is Cloud Native
 ## Project Phases
+
+
+
+---
+
+
+---
 
 
 
