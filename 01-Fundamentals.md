@@ -53,7 +53,9 @@
 
 ---
 
-# DevOps: Overview
+# 1. DevOps introduction
+
+## 1.1 DevOps
 
 DevOps emerged as a solution to overcome the challenges created by the separation between Development (Dev) and Operations (Ops) teams, who traditionally worked in silos, leading to delays, production failures, and internal conflicts.
 
@@ -68,7 +70,7 @@ Key benefits include:
 - Improved team engagement and collaboration.
 - Faster and more predictable innovation.
 
-# OCI DevOps Service
+## 1.2 OCI DevOps Service
 
 The OCI DevOps Service is Oracle Cloud's solution for CI/CD (Continuous Integration and Continuous Delivery), which simplifies the software delivery lifecycle. It allows you to store, version, build, test, and deploy applications in an automated, integrated, and secure manner.
 
@@ -88,50 +90,50 @@ The OCI DevOps Service is Oracle Cloud's solution for CI/CD (Continuous Integrat
 | Virtual Machine (VM) | Virtualized environment that shares physical hardware with other VMs. |
 | Flexible Instances | VMs that temporarily boost CPU performance during usage spikes. |
 
-# Case Study – I: Migrating and Modernizing the Vision Stays Website on OCI
+## 1.3 Case Study – I: Migrating and Modernizing the Vision Stays Website on OCI
 
-## Context
+Context
 
 - **Client Tricia** (Vision Stays hotel chain) → wants to migrate their static website to the cloud and add new features like online booking and third-party integration.
 - **Consultant Steve** → presents the benefits of migrating to Oracle Cloud Infrastructure (OCI) using a cloud-native approach.
 
-## What is Cloud Native
+### 1.3.1 What is Cloud Native
 
 - Applications designed to leverage cloud scalability, elasticity, resilience, and flexibility.
 - Technologies involved: microservices, containers, Kubernetes (OKE), functions, APIs, DevOps (CI/CD).
 
-## Project Phases
+### 1.3.2 Project Phases
 
-### 1. Initial Migration
+#### 1.3.2.1 Initial Migration
 
 - Host the static website on OCI Compute (VM).
 - Use OCI Load Balancer to distribute traffic, improve availability, and enhance security (SSL, routing, session persistence).
 - Create IAM Policies for secure access control.
 
-### 2. Introducing New Features with Microservices
+#### 1.3.2.2 Introducing New Features with Microservices
 
 - Break down the monolith into microservices.
 - Use OKE (Kubernetes) to manage containers.
 - Implement serverless functions with OCI Functions.
 - Store images and artifacts in OCI Container Registry and Artifact Registry.
 
-### 3. Integration and Communication
+#### 1.3.2.3 Integration and Communication
 
 - Use OCI API Gateway to expose APIs and integrate with external systems.
 - Apply Service Mesh for secure and observable communication between microservices.
 
-### 4. Database and Security
+#### 1.3.2.4 Database and Security
 
 - Use Autonomous Database (serverless) for persistent data.
 - Configure Web Application Firewall (WAF) for attack protection.
 - Use OCI Vault for key and secret management.
 
-### 5. Automation and Observability
+#### 1.3.2.5 Automation and Observability
 
 - Automate the development cycle with OCI DevOps Projects and OCI Resource Manager (Terraform).
 - Monitoring with OCI Logging, Monitoring, and Notifications.
 
-# Case Study - II: Vision Stays Application
+## 1.4 Case Study - II: Vision Stays Application
 
 The Vision Stays is a case study that demonstrates how to design and deploy a scalable application on Oracle Cloud Infrastructure (OCI), using Cloud Native and DevOps practices.
 
@@ -154,13 +156,15 @@ The Vision Stays is a case study that demonstrates how to design and deploy a sc
 - **Vault:** Secure storage of credentials.
 - **Observability (Monitoring, Logging, Events, Alerts):** Real-time metrics, automated responses, and detailed analysis to maintain performance and security.
 
-## Conclusion
+Conclusion
 
 This architecture illustrates how to combine microservices, containerization, serverless, and DevOps practices on OCI to deliver modern, secure, scalable, and highly available applications.
 
-# 1. Microservices Architecture: Overview
+# 2. Microservices and Containerization
 
-## What are Microservices
+## 2.1 Microservices Architecture: Overview
+
+### 2.1.1 What are Microservices
 
 - A development approach that divides an application into independent components, communicating via APIs.
 - Each service can be developed, tested, and deployed autonomously.
@@ -866,7 +870,9 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 This lesson concludes the **Working with Container Instances (Part I and II)** module.  
 
-# 2. Introduction to Kubernetes
+# 3. Kubernetes Basics
+
+## 3.1 Introduction to Kubernetes
 
 Kubernetes (also called K8s) is an open-source platform for managing containerized workloads and services, offering declarative configuration and automation.
 
