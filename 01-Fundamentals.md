@@ -35,4 +35,16 @@
 
 ## 2,12 Working with Container Instance - II
 
+# 3. Kubernetes Basics
+
+## 3.1 Introduction to Kubernetes
+
+## 3.2 Kubernetes Architecture
+
+## 3.3 Kubernetes Components
+
+## 3.4 Kubernetes Features
+
+## 3.5 Kubernetes Basic Commands
+
 
