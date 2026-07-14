@@ -12,7 +12,18 @@
 ## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part II
 
 # 2. Setting up OKE Cluster access 
+
+## 2.1 Accessing a Cluster Using Kubectl
+## 2.2 Connecting to Managed Nodes Using SSH
+## 2.3 Configuring a Bastion for Cluster Access – Part I
+## 2.4 Configuring a Bastion for Cluster Access – Part II
+
 # 3. Working with Virtual Nodes in OKE 
+
+## 3.1 Comparing Virtual Nodes with Managed Nodes
+## 3.2 Prerequisites for Configuring Cluster with Virtual Nodes
+## 3.3 Management of Virtual Nodes and Pools and Resource Allocation
+
 # 4. Working with Self‐Managed Nodes 
 # 5. Managing deployments in Kubernetes 
 # 6. Configuring Storage for Kubernetes Clusters in OKE 
