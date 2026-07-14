@@ -40,5 +40,31 @@
 
  
 # 6. Configuring Storage for Kubernetes Clusters in OKE 
+
+## 6.1 Configuring Storage for Kubernetes Clusters
+## 6.2 Provisioning PVCs in Block Volume Service
+## 6.3 Expanding a Block Volume
+## 6.4 Specifying Block Volume Performance
+## 6.5 Specifying File System Types for Block Volumes
+## 6.6 Provisioning PVCs in File Storage Service
+
 # 7. Administering and Managing OKE Clusters 
+
+## 7.1 Managing Worker Node Capacity Types
+## 7.2 Using Custom Cloud-init Startup Scripts to Configure Managed Nodes
+## 7.3 Overview of Kubernetes Metrics Server
+## 7.4 Horizontal Pod Autoscaler in Kubernetes
+## 7.5 Vertical Pod Autoscaler in Kubernetes
+## 7.6 Updating Cluster to Newer Kubernetes Versions
+## 7.7 Configuring DNS Server for Kubernetes Clusters
+
+
 # 8. Security in Container Engine for Kubernetes
+
+## 8.1 Adding a Service Account Authentication Token to Kubeconfig File
+## 8.2 Applying the Use of Signed Images from OCIR
+## 8.3 Encrypting Data at Rest and in Transit with Block Volume Service
+## 8.4 Encrypting Data at Rest and in Transit with File Storage Service
+
+
+
