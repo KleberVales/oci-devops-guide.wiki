@@ -25,7 +25,20 @@
 ## 3.3 Management of Virtual Nodes and Pools and Resource Allocation
 
 # 4. Working with Self‐Managed Nodes 
-# 5. Managing deployments in Kubernetes 
+
+## 4.1 Self-managed node overview and prerequisites
+
+
+# 5. Managing deployments in Kubernetes
+
+## 5.1 Pulling images from registry during deployment
+## 5.2 Supported labels for different use cases - I
+## 5.3 OCI Service Operator for Kubernetes
+## 5.4 Managing Ingress Controllers
+## 5.5 Running applications on ARM-based nodes
+## 5.6 Running applications on GPU nodes
+
+ 
 # 6. Configuring Storage for Kubernetes Clusters in OKE 
 # 7. Administering and Managing OKE Clusters 
 # 8. Security in Container Engine for Kubernetes
