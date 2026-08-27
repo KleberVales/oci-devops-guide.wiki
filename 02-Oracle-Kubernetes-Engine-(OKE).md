@@ -604,7 +604,7 @@ kubectl get nodes
 - When the endpoint and nodes are in private subnets, security rules may prevent direct access.
 - OCI Bastion Service solves this by providing a secure, controlled, and audited gateway to access resources in the VCN.
 
-### 🔑 What is OCI Bastion Service?
+### What is OCI Bastion Service?
 
 - Deploys a bastion host within the VCN, functioning as an intermediary for SSH connections.
 - Allows secure access to:
@@ -614,7 +614,7 @@ kubectl get nodes
 - Supports Private Endpoints, ensuring resources in private subnets are securely accessible.
 - Has granular access controls, allowing only authorized users to use the bastion.
 
-### 👥 Responsibilities
+### Responsibilities
 
 - VCN Administrator
    - Creation of VCN, subnets, and security rules (for the cluster and for the bastion).
@@ -627,9 +627,9 @@ kubectl get nodes
 - Cluster User
   - Creation of bastion sessions to access the Cluster API endpoint.
 
-⚠️ IAM Policies are fundamental to allow each group to perform their operations.
+IAM Policies are fundamental to allow each group to perform their operations.
 
-### 🔐 IAM Policies – Examples
+### IAM Policies – Examples
 
 - Security Admins (manage the bastion):
   - manage bastion-family
@@ -655,7 +655,7 @@ kubectl get nodes
   - read bastion-family
   - inspect tenancy
 
-### ⚙️ Network Configuration
+### Network Configuration
 
 - Create a private subnet for the bastion in the same VCN as the cluster.
 - Add security rules:
@@ -663,7 +663,7 @@ kubectl get nodes
    - Ingress → TCP/6443 in API endpoint subnet to allow traffic from bastion.
 - This ensures communication between bastion and Kubernetes API endpoint.
 
-### 🛠️ Cluster Administrator Steps
+### Cluster Administrator Steps
 
 - Create a bastion in OCI Console.
 - Define properties:
@@ -671,7 +671,7 @@ kubectl get nodes
 - Share the bastion OCID with cluster users.
 - Configure IAM Policies to limit accessible resources (e.g., only API endpoint, no SSH access to worker nodes).
 
-### 📄 Example Policy for Cluster Users
+### Example Policy for Cluster Users
 
 Allows creating, connecting, and terminating bastion sessions to access the Kubernetes API endpoint on port 6443:
 
@@ -683,7 +683,7 @@ and target.port = 6443
 
 ```
 
-### 👩‍💻 Cluster User Steps
+### Cluster User Steps
 
 - Create the kubeconfig file for the cluster (via OCI CLI).
 - Edit the kubeconfig → update the server: line with IP and port (6443).
@@ -996,7 +996,7 @@ In Oracle Kubernetes Engine (OKE), a self-managed node is essentially a worker n
 Unlike managed nodes or virtual nodes, self-managed nodes are not automatically grouped into node pools. Therefore, they are also known as BYON – Bring Your Own Nodes.
 If you need to simplify the administration of multiple self-managed nodes, you can use Compute Instance Pool to manage these nodes collectively.
 
-### ✅ Use Cases
+### Use Cases
 
 Self-managed nodes bring benefits for specific situations, such as:
 
@@ -1008,7 +1008,7 @@ Self-managed nodes bring benefits for specific situations, such as:
 - High-performance cluster networks: ideal for OCI Cluster Networks, which provide high bandwidth and low latency with RDMA.
 - Complex distributed tasks: using instance pools, you can create efficient infrastructure for large-scale distributed workloads.
 
-### 🔑 Prerequisites
+### Prerequisites
 
 Before integrating a self-managed node into an OKE cluster, it's important to observe two main points:
 
@@ -1034,7 +1034,7 @@ In OKE (Oracle Kubernetes Engine), these images typically come from Oracle Cloud
 
 For this process to work correctly, two main steps must be followed:
 
-### 🔑 Step 1: Create a Docker Registry Secret
+### Step 1: Create a Docker Registry Secret
 
 - Use the kubectl create secret command to create a secret with OCI credentials.
 - This secret will store the authentication data needed to access OCIR.
@@ -1049,7 +1049,7 @@ kubectl create secret docker-registry ocirsecret \
   --docker-email='<email>'
 ```
 
-📌 Where:
+Where:
 
 - phx.ocir.io → OCIR server name (here, phx is the Phoenix region).
 - tenancy-namespace → Object Storage namespace of your tenancy (can be a random code or the tenancy name in lowercase in older accounts).
@@ -1057,7 +1057,7 @@ kubectl create secret docker-registry ocirsecret \
 - oci-auth-token → authentication token generated in the OCI console. (Note: if there are special characters, put them in single quotes ' ').
 - email → email address associated with the account.
 
-### 🔑 Step 2: Configure the Application Manifest
+### Step 2: Configure the Application Manifest
 
 In the application manifest file (usually deployment.yaml or podspec), you need to:
 
@@ -1199,26 +1199,26 @@ Centralized, secure, and observable communication between microservices.
 
 The Ingress Controller in Kubernetes is the component responsible for applying rules defined in Ingress resources, acting as a load balancer and HTTP/HTTPS traffic router for internal cluster services.
 
-### 🧭 What is an Ingress Resource?
+### What is an Ingress Resource?
 
 - An Ingress Resource is a Kubernetes manifest that defines routing rules for external traffic.
 - Allows consolidating multiple routes into a single entry point, avoiding creating multiple LoadBalancer type services.
 - Ideal for managing public or private access to multiple services in a centralized way.
 
-### ⚙️ Types of Ingress Controllers in OKE
-- 🔸 OCI Native Ingress Controller
+### Types of Ingress Controllers in OKE
+- OCI Native Ingress Controller
    - Automatically creates an OCI Flexible Load Balancer.
    - Natively integrates with OKE cluster.
    - Applies routing rule updates in real-time.
    - Runs as a single pod on a random worker node, ensuring balanced load distribution.
 
-- 🔸 NGINX Ingress Controller
+- NGINX Ingress Controller
    - Widely used third-party solution.
    - Specialized in traffic balancing and routing.
    - Can consume more computational resources, especially with intensive HTTPS traffic.
    - Requires manual configuration and attention to scalability.
 
-### ✅ Benefits of Consolidation via Ingress
+### Benefits of Consolidation via Ingress
 
 - Reduces number of externally exposed services.
 - Centralizes access control and routing.
@@ -1228,13 +1228,13 @@ The Ingress Controller in Kubernetes is the component responsible for applying r
 
 ARM-based nodes in Oracle Kubernetes Engine (OKE) offer an infrastructure alternative with better cost-performance ratio, enhanced security isolation, and consistent performance, thanks to the single-threaded core model of ARM processors.
 
-### 🧠 Benefits of ARM Nodes
+### Benefits of ARM Nodes
 
 - Superior price/performance compared to traditional shapes
 - Per-core security isolation, ideal for sensitive workloads
 - Predictable performance for production applications
 
-### 🧱 Types of ARM Shapes
+### Types of ARM Shapes
 
 You can choose between:
 
@@ -1243,7 +1243,7 @@ You can choose between:
 
 Both are powered by the Ampere Altra processor, optimized for cloud-native workloads.
 
-### 🧩 How to configure ARM nodes in OKE
+### How to configure ARM nodes in OKE
 
 - ARM shapes must be specified during cluster or node pool creation
 - Can be done via Console, CLI, or API
@@ -1251,7 +1251,7 @@ Both are powered by the Ampere Altra processor, optimized for cloud-native workl
 - Once created, ARM shape cannot be changed to another type, nor vice-versa
 - The image used in the node pool must be compatible with ARM
 
-### 📦 Running Pods on ARM Nodes
+### Running Pods on ARM Nodes
 
 In heterogeneous clusters (with ARM and x86 nodes), use the nodeSelector field in the pod manifest to ensure it's scheduled only on ARM nodes:
 
@@ -1263,7 +1263,7 @@ spec:
 
 The nodeSelector compares node labels with values defined in the pod, ensuring precise scheduling.
 
-### 🌐 Multi-Architecture Images
+### Multi-Architecture Images
 
 To run applications on multiple architectures (ARM and x86), use multi-arch images (manifest list), stored in OCI-compatible registries:
 
@@ -1276,7 +1276,7 @@ Example images:
 - golang:alpine
 - alpine:latest
 
-### ✅ Final Considerations
+### Final Considerations
 
 - Choose ARM shapes based on application needs
 - Use nodeSelector for exclusive scheduling on ARM nodes
@@ -1288,7 +1288,7 @@ Example images:
 
 GPU nodes leverage the parallel processing capability of NVIDIA cards for data-intensive workloads like machine learning and image processing. In OKE, these nodes are provided with special shapes and Oracle Linux images pre-loaded with CUDA libraries, ensuring immediate integration with your application.
 
-### 🧩 Shapes and Images for GPU
+### Shapes and Images for GPU
 
 - VM Shapes with GPU
    - VM.GPU2.1, VM.GPU3.1, VM.GPU3.2, VM.GPU3.4
@@ -1304,7 +1304,7 @@ GPU nodes leverage the parallel processing capability of NVIDIA cards for data-i
 
 Shape availability varies by availability domain, service limits, and compartment quotas.
 
-### ⚙️ GPU Node Configuration in OKE
+### GPU Node Configuration in OKE
 
 - Requires Kubernetes 1.19.7 or higher.
 - Define the GPU shape and Oracle Linux GPU image when creating the node pool (Console, CLI, or API).
@@ -1312,7 +1312,7 @@ Shape availability varies by availability domain, service limits, and compartmen
 - Ensure your VCN allows communication with the Kubernetes API.
 - GPU is only supported in Managed Node Pools; Virtual Node Pools do not offer this functionality.
 
-### 📦 Scheduling Pods on GPU Nodes
+### Scheduling Pods on GPU Nodes
 
 ```yaml
 apiVersion: v1
@@ -1337,30 +1337,30 @@ spec:
 
 ## 6.1 Configuring Storage for Kubernetes Clusters
 
-### 🌐 Overview
+### Overview
 
 In Kubernetes, containers use the root filesystem by default. However, this space is ephemeral: when the container is deleted or recreated, all data is lost.
 
 To solve this, we use the concept of persistent volumes (PVs), which ensure that stored information survives the container's lifespan.
 
-### 🛡️ Persistent Volumes (PV)
+### Persistent Volumes (PV)
 
 - Represent stable and durable storage space, independent of pod or container existence.
 - Keep data accessible even if pods are destroyed or recreated.
 
-### 📥 Persistent Volume Claim (PVC)
+### Persistent Volume Claim (PVC)
 
 - The way users or applications request storage within the cluster.
 - Functions as a "space request" that Kubernetes fulfills by binding the PVC to an available PV.
 - Abstracts storage complexity, making it easier for developers to consume.
 
-### 🧩 Storage Classes
+### Storage Classes
 
 - Allow dynamic creation of persistent volumes.
 - Each storage class defines a "provisioning profile" (e.g., disk type, performance, replication).
 - Automate the process, eliminating manual volume configuration.
 
-### ☁️ Storage Options in OCI
+### Storage Options in OCI
 
 In Oracle Cloud Infrastructure (OCI), we have two main options for configuring persistent volumes in Kubernetes clusters (OKE):
 
@@ -1372,7 +1372,7 @@ In Oracle Cloud Infrastructure (OCI), we have two main options for configuring p
    - Provides fully managed file systems, accessible by multiple pods.
    - Suitable for shared workloads requiring simultaneous access.
 
-### 🔄 Provisioning Flow
+### Provisioning Flow
 
 - Create a PVC within the Kubernetes cluster.
 - Kubernetes searches for a compatible PV or creates one dynamically based on the configured storage class.
@@ -1381,13 +1381,13 @@ In Oracle Cloud Infrastructure (OCI), we have two main options for configuring p
 
 ## 6.2 Provisioning PVCs in Block Volume Service
 
-### 🔎 Overview
+### Overview
 
 OCI Block Volume Service provides durable, high-performance storage that can be consumed by pods through PersistentVolumeClaims (PVCs).
 
 This process ensures Kubernetes workloads have persistent volumes connected efficiently and securely.
 
-### 🔌 Connectivity and Plugins
+### Connectivity and Plugins
 
 To integrate Block Volume Service with Kubernetes, two plugins are available:
 
@@ -1399,7 +1399,7 @@ To integrate Block Volume Service with Kubernetes, two plugins are available:
    - Associated StorageClass: oci.
    - Maintained for compatibility, but not recommended for new clusters.
 
-### 🔐 Policies and Permissions
+### Policies and Permissions
 
 When the cluster is in a different compartment than the worker nodes, additional permissions are required:
 
@@ -1408,13 +1408,13 @@ When the cluster is in a different compartment than the worker nodes, additional
 
 These policies ensure worker nodes can access Block Volume Service volumes.
 
-### 📏 Size and Expansion
+### Size and Expansion
 
 - Minimum 50GB: any request below this value is rounded up to 50GB.
 - PVC expansion: enabled by adding allowVolumeExpansion: true field in the StorageClass definition.
 - Tags: can be defined during cluster creation to facilitate organization, grouping, and metadata annotations.
 
-### 📝 Example PVC Manifest
+### Example PVC Manifest
 
 ```yaml
 apiVersion: v1
@@ -1450,7 +1450,7 @@ kubectl create -f pvc.yaml
 kubectl get pvc
 ```
 
-### 🧩 Usage in Pods
+### Usage in Pods
 
 Once created, the PVC can be consumed in pods, for example:
 
@@ -1462,18 +1462,18 @@ This mechanism ensures storage is provisioned on demand, avoiding resource waste
 
 ## 6.3 Expanding a Block Volume
 
-### 🔎 Overview
+### Overview
 
 In Container Engine for Kubernetes (OKE), you can dynamically increase the size of a block volume using the CSI Volume Plugin (blockvolume.csi.oraclecloud.com), without generating downtime for pods using that volume.
 
-### ⚙️ Prerequisites and Support
+### Prerequisites and Support
 
 - Kubernetes 1.19 or higher.
 - The oci-bv StorageClass (default for CSI plugin) comes pre-configured with allowVolumeExpansion: true.
 - Only expansion is allowed → you cannot reduce (shrink) the size of a volume.
 - Best practice: create a backup before performing expansion.
 
-### 📝 StorageClass Configuration
+### StorageClass Configuration
 
 To enable expansion in a custom StorageClass, you need to include:
 
@@ -1484,7 +1484,7 @@ allowVolumeExpansion: true
 
 The default oci-bv already has this field configured.
 
-### 🔧 Expansion Process
+### Expansion Process
 
 1. Edit PVC:
    - In the PVC manifest, within resources.requests.storage, update the value to the new size.
@@ -1508,7 +1508,7 @@ kubectl apply -f pvc.yaml
 kubectl get pvc <nome_pvc> -o yaml
 ```
 
-### 📌 Important Points
+### Important Points
 
 - Expansion is dynamic and without downtime.
 - You cannot reduce the size of a volume (only increase).
@@ -1517,19 +1517,19 @@ kubectl get pvc <nome_pvc> -o yaml
 
 ## 6.4 Specifying Block Volume Performance
 
-### 🔎 Overview
+### Overview
 
 In OCI Block Volume Service, volumes can be configured with different performance levels, defined in Volume Performance Units (VPUs). This configuration allows adjusting cost and performance according to the application's I/O (Input/Output) requirements.
 
-### 🎯 Performance Levels
+### Performance Levels
 
 - 0 VPUs → Low cost (lower performance).
 - 10 VPUs → Balanced (Balanced Performance, default configuration).
 - 20 VPUs → High performance, indicated for workloads requiring higher IOPS rate and lower latency.
 
-⚠️ Values other than 0, 10, and 20 are not supported.
+Values other than 0, 10, and 20 are not supported.
 
-### 📝 Configuration in StorageClass
+### Configuration in StorageClass
 
 Performance definition is done in the StorageClass used by the CSI Volume Plugin (blockvolume.csi.oraclecloud.com).
 
@@ -1548,7 +1548,7 @@ allowVolumeExpansion: true
 
 In this case, `oci-high` defines a volume with 20 VPUs (high performance).
 
-## 📦 Provisioning a PVC
+## Provisioning a PVC
 
 To create a PersistentVolumeClaim (PVC) using this StorageClass:
 
@@ -1569,7 +1569,7 @@ spec:
 - The PVC references oci-high, ensuring the created volume will be provisioned with 20 VPUs.
 - After creation, this PVC can be used in pods or other Kubernetes objects.
 
-### ⚠️ Limitations
+### Limitations
 
 - The performance level cannot be changed after PVC creation.
     - If you need to change performance, you must create a new StorageClass with the desired VPUs and then provision a new PVC.
