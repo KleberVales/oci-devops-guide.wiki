@@ -104,7 +104,7 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
   - Container Runtime (CRI-O or containerd).
 - Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
-## 1.4 Kubernetes Serverless with Virtual Nodes
+## 1.3 Kubernetes Serverless with Virtual Nodes
 
 OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
 
@@ -117,8 +117,8 @@ OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serve
 
 ### Main Components:
 
-1. Pod Management → pod lifecycle management is handled by Virtual Kubelet.
-2. Container Instance Management → container execution using OCI container instances.
+Pod Management → pod lifecycle management is handled by Virtual Kubelet.\
+Container Instance Management → container execution using OCI container instances.
 
 ### Characteristics and Benefits
 
@@ -128,7 +128,7 @@ OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serve
 - Application focus: eliminates concerns about upgrades, troubleshooting, or node capacity.
 - Serverless Kubernetes Experience: offers native elasticity and strong isolation through OCI Container Instances.
 
-## 1.5 Supported Images and Shapes for Worker Nodes
+## 1.4 Supported Images and Shapes for Worker Nodes
 
 When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize worker nodes by choosing both the operating system image and the shape (CPU and memory configuration). This flexibility allows adapting the cluster to specific application needs.
 
@@ -136,14 +136,14 @@ When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize wor
 
 OKE supports different types of Oracle Linux images:
 
-1. Platform Images
+Platform Images
 
 - Images provided by Oracle containing only the operating system.
 - During the first boot, OKE installs and configures the necessary software.
 - Examples: Oracle Linux 8.5, Oracle Linux 7.9.
 - Do not have explicit reference to Kubernetes or "OKE" in the name.
 
-2. OKE Images
+OKE Images
 
 - Based on platform images, but optimized for use in OKE clusters.
 - Come pre-configured with necessary packages.
@@ -159,7 +159,7 @@ OKE supports different types of Oracle Linux images:
 Example: Oracle-Linux-8.7-Gen2-GPU-OKE-1.25.4-549.
     - Must always match the Kubernetes version used in the node pool.
 
-3. Custom Images
+Custom Images
 
   - Created by the user from platform or OKE images.
   - Allow including additional configurations, specific software, or customizations.
@@ -209,9 +209,7 @@ oci ce node-pool-options get --node-pool-options-id all
 
 ```
 
-
-
-## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+## 1.5 Understanding Network Connectivity for Pods in Worker Nodes – Part I
 
 In Kubernetes, pods need unique and routable IP addresses to communicate:
 
@@ -223,12 +221,12 @@ In Kubernetes, pods need unique and routable IP addresses to communicate:
 
 This communication is enabled by the Container Network Interface (CNI).
 
-### 1. What is CNI?
+### What is CNI?
 
   - CNI (Container Network Interface) is a specification and set of libraries for configuring networks in Linux containers.
   - It allows different plugins to be used to assign IPs and configure network connections in pods.
 
-### 2. Role of CNI Plugins in Kubernetes
+### Role of CNI Plugins in Kubernetes
 
   - Configure network interfaces for pods.
   - Assign IP addresses and maintain active connections.
@@ -236,25 +234,25 @@ This communication is enabled by the Container Network Interface (CNI).
      - VCN-native pod networking → OCI VCN-native CNI plugin
      - Overlay network (e.g., Flannel) → Flannel CNI plugin
 
-⚠️ Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
+Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
 
-### 3. CNI Plugin Version Management
+### CNI Plugin Version Management
 
   - When creating the cluster, it uses the latest plugin version.
   - You can:
      - Let Oracle manage updates automatically, or
      - Opt for manual updates, taking responsibility for keeping the version aligned with cluster needs.
 
-### 4. Flannel CNI Plugin
+### Flannel CNI Plugin
 
   - Provides a private overlay network for pods.
   - Does not use IPs from the VCN CIDR, allowing better address utilization.
   - Ensures pods communicate within the cluster with isolation and security.
   - Compatibility:
      - Works with managed node pools
-     - ❌ Does not work with virtual node pools
+     - Does not work with virtual node pools
 
-### 5. How Flannel Works in Practice
+### How Flannel Works in Practice
 
   - When creating a cluster with Flannel:
      - You specify CIDR block for Kubernetes services.
@@ -265,7 +263,7 @@ This communication is enabled by the Container Network Interface (CNI).
          - 1 IP is reserved → 127 IPs available for pods per node.
          - This is sufficient, since the pod limit per node is 110.
 
-### 6. Cluster Pod CIDR Block
+### Cluster Pod CIDR Block
 
   - Defines the total address space available for pods in the cluster.
   - Configured as:
@@ -276,7 +274,7 @@ This communication is enabled by the Container Network Interface (CNI).
      - Supports up to 512 nodes in the cluster.
    - For more than 512 nodes → use custom create with larger CIDR.
 
-## 1.11 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+## 1.6 Understanding Network Connectivity for Pods in Worker Nodes – Part II
 
 ### OCI VCN-native Pod Networking CNI Plugin
 
@@ -284,17 +282,17 @@ The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is
 
 ### Subnet Structure
 
-#### 1. Dual Subnet Configuration
+#### Dual Subnet Configuration
 
   - Worker nodes are connected to two different subnets in the node pool configuration.
   - Creates a more flexible networking environment.
 
-#### 2. Worker Node Subnet
+#### Worker Node Subnet
 
   - Facilitates communication between control plane processes (kube-apiserver, kube-controller-manager, kube-scheduler) and worker node processes (kubelet, kube-proxy).
   - Can be public or private.
 
-#### 3. Pod Subnet
+#### Pod Subnet
 
   - Enables pod-to-pod communication and direct access to pods via private pod IPs.
   - Must be a regional subnet.
@@ -332,441 +330,18 @@ The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is
      kubectl logs -n kube-system daemonset/vcn-ip-native-cni
    ```
 
-
-
-
-
-# 2. Setting up OKE Cluster access 
-
-## 2.1 Basic and Advanced Kubernetes Cluster
-
-When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
-
-### Basic Cluster
-
-- Supports all essential Kubernetes and OKE functionalities.
-- Includes a Service Level Objective (SLO), meaning Oracle guarantees a minimum level of availability, but there is no financial SLA (no compensation in case of failure).
-- Does not support:
-  - Virtual Node Pools.
-  - Granular configuration and advanced management of cluster add-ons.
-  - Workload Identity for advanced security.
-  - Scalability for larger numbers of worker nodes.
-  - Financial SLA for the Kubernetes API Server.
-
-### Enhanced Cluster
-
-- Supports all Basic Cluster functionalities and adds advanced features:
-  - Virtual Nodes: simplify infrastructure management, eliminating the need to manually manage worker nodes.
-  - Managed Cluster Add-ons: granular control over add-ons (CoreDNS, kube-proxy, Kubernetes Dashboard, etc.), version selection, enable/disable, and automatic updates.
-  - Increased scalability: allows a larger number of worker nodes in the same cluster, reducing operational overhead and improving resource utilization.
-  - Workload Identity: integration with OCI IAM policies so applications in pods can directly access OCI resources with specific permissions.
-  - Security monitoring: OCI Audit records all API calls made by Kubernetes workloads.
-  - Financial SLA: guarantees availability and uptime of the Kubernetes API Server, with compensation in case of failures.
-
-### Important points when creating clusters
-- Via Console: by default, a new cluster is created as Enhanced, unless explicitly configured as Basic.
-- Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
-- It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
-
-## 1.6 Prerequisites for Creating an OKE Cluster
-
-Before creating an OKE (Oracle Kubernetes Engine) Cluster, some fundamental prerequisites need to be met to ensure successful configuration.
-
-1. Tenancy in Oracle Cloud Infrastructure (OCI)
-
-- You need to have access to a tenancy (Oracle Cloud account).
-- OKE is available in all OCI regions, so it can be used regardless of location.
-- The tenancy serves as the foundation for all cluster configuration and deployment.
-
-2. Quotas (Service Limits)
-
-It's essential to verify that the tenancy has sufficient resource limits to support the cluster. Among the main ones:
-
-- Compute Instance Quota: number of CPU cores and memory available for compute instances.
-
-  - For a basic cluster, at least 1 compute instance is required.
-  - For a highly available cluster in a region with 3 ADs (Availability Domains), at least 3 compute instances are required (one in each AD).
-
-- Block Volume Quota: required to create Persistent Volumes in Kubernetes.
- 
-  - Each persistent volume claim must request at least 50 GB.
-
-- Load Balancer Quota: required if cluster services need to expose applications through load balancers.
-- VCN and Subnet Quota: there must be availability of virtual networks and subnets in the tenancy to support cluster infrastructure.
-
-3. Dedicated Compartment
-
-- It's recommended to create a dedicated compartment for OKE resources.
-- This compartment will contain elements such as:
-
-  - Virtual Cloud Network (VCN)
-  - Subnets
-  - Internet Gateways
-  - Route Tables
-  - Security Lists
-
-- Best practice: create one compartment per team to facilitate organization and governance.
-
-4. Networking Resources
-
-- The network must be configured before cluster creation.
-- Includes VCNs, regional subnets (preferably for high availability), gateways, routes, and security rules.
-- During cluster creation, you can choose to:
-
-  - Let OKE automatically create and configure the network.
-  - Use pre-existing networking resources (pre-configured).
-
-5. Policies and Permissions (IAM Policies)
-
-- The user needs to be in a group with adequate permissions to manage OKE.
-- Options:
-
-  - Be part of the Tenancy Administrators group.
-  - Be part of a group with specific policies for Container Engine for Kubernetes.
-
-- Policies are fundamental to define who can create, manage, and access clusters.
-
-6. Cluster Access Tools
-
-- kubectl (Kubernetes CLI) is required.
-
-  - Can be used through OCI CloudShell or installed locally.
-
-- Each user must configure their kubeconfig file for the cluster (not shareable between users).
-- Additionally, the user needs adequate permissions (defined via IAM policies) to operate in the cluster.
-
-## 1.7 Policy Configuration for Cluster Creation and Deployment
-
-To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to configure policies in OCI Identity and Access Management (IAM). These policies define which user groups can perform specific actions on cluster-related resources.
-
-### 1. Admin Group (Tenancy Default)
-
-- When a tenancy is created, the Administrators group is automatically configured.
-- Users in this group have broad permissions and can manage resources without needing additional policies.
-
-### 2. Policies for Users Outside the Administrators Group
-
-- If permissions need to be granted to other groups, specific policies must be created.
-- These policies allow groups to:
-
-  - Create, update, and delete clusters and node pools.
-  - Manage instances, networks, and IPs.
-  - Configure networking resources associated with OKE.
-
-### 3. Required Policies
-
-Examples of essential policies:
-
-- Allow group <group-name> to manage instance-family in <location>
-- Allow group <group-name> to use subnets in <location>
-- Allow group <group-name> to read virtual-network-family in <location>
-- Allow group <group-name> to use network-security-groups in <location>
-- Allow group <group-name> to use vnics in <location>
-- Allow group <group-name> to inspect compartments in <location>
-- Allow group <group-name> to use private-ips in <location>
-- Allow group <group-name> to manage public-ips in <location>
-
-📌 Notes:
-
-- <group-name> should be replaced with the user group name.
-- <location> can be tenancy (root) or a specific compartment.
-- For VCN-native clusters: use private-ips is mandatory.
-- For clusters with public API endpoint, use vnics, use private-ips and manage public-ips permissions are also required.
-
-### 4. Global Policy (Catch-all Policy)
-
-A broader policy can be configured to simplify permissions:
-
-- Allow group <group-name> to manage cluster-family in <location>
-
-This policy guarantees complete administrative access to cluster-related resources.
-
-### 5. Permissions for Automatic Network Creation (Quick Create)
-
-If users are allowed to create clusters with automatic network via Quick Create, it's necessary to grant:
-
-- Allow group <group-name> to manage vcns in <location>
-- Allow group <group-name> to manage subnets in <location>
-- Allow group <group-name> to manage internet-gateways in <location>
-- Allow group <group-name> to manage nat-gateways in <location>
-- Allow group <group-name> to manage route-tables in <location>
-- Allow group <group-name> to manage security-lists in <location>
-
-### 6. Optional Policies
-
-In addition to required ones, some policies can expand control and security:
-
-- Cloud Shell:
-  - Allow group <group-name> to use cloud-shell in tenancy
-
-- Vault and Encryption:
-  - Allow group <group-name> to read vaults in <location>
-  - Allow group <group-name> to read keys in <location>
-
-- Clusters and Node Pools:
-  - Allow group <group-name> to inspect clusters in <location>
-  - Allow group <group-name> to use cluster-node-pools in <location>
-  - Allow group <group-name> to read cluster-work-requests in <location>
-
-- Service Gateway:
-  - Allow group <group-name> to manage service-gateways in <location>
-  - Allows cluster nodes to access resources within the region without exposing traffic to the public internet.
-
-- Capacity Reservation:
-  - Allow group <group-name> to use compute-capacity-reservations in <location>
-
-## 1.8 Creating Kubernetes Clusters Using Console Workflows
-
-Creating Kubernetes clusters in Oracle Kubernetes Engine (OKE) can be done in different ways, depending on the desired level of control and customization. The process can be performed via Console, CLI, API, or with Resource Manager/Terraform.
-
-### 1. Permission Prerequisites
-
-- You must be a member of the tenancy's Administrators group or be in a group with adequate permissions configured through IAM policies.
-
-### 2. Quick Create Workflow
-
-Quick Create is the fastest way to create a Kubernetes cluster.
-
-  - Uses default configurations to speed up the process.
-  - Automatically creates necessary networking resources:
-     - Regional subnets for Kubernetes API endpoint,
-     - Subnets for worker nodes,
-     - Subnets for load balancers.
-   - The load balancer receives a public subnet.
-   - For the API endpoint and worker nodes, you can choose whether subnets will be public or private.
-
-  👉 This method is ideal for those who want fast provisioning without needing to manually configure all resources.
-
-### 3. Custom Create Workflow
-
-Custom Create offers greater control and customization.
-
-  - Allows configuring detailed cluster properties, including:
-     - Existing networking resources (VCN, subnets, gateways, etc.),
-     - Choice between public or private subnets,
-     - Encryption with Vault keys,
-     - Node pool definitions at creation time or later.
-   - It's possible to create a cluster without node pools initially, and add them later.
-     - This approach is recommended when you want to install Calico or another network policy provider before creating pods, avoiding rework.
-
-  👉 This method is ideal for more complex scenarios requiring flexibility and total control.
-
-### 4. Other Ways to Create Clusters
-
-Besides the console, clusters can be created via:
-
-  - CLI (Command Line Interface):
-     - Offers commands to configure and manage OKE directly through the terminal.
-  - API (Application Programming Interface):
-     - Allows cluster creation through REST service calls.
-     - Compatible with various SDKs (Java, Python, etc.).
-   - Terraform Modules / Resource Manager:
-     - OCI provides official Terraform modules for OKE.
-     - Automate cluster configuration, reducing time and effort.
-     - Can be used via Resource Manager Stack in the Console.
-
-## 1.9 Network Resource Configuration for Custom Cluster Creation and Deployment
-
-When creating a custom cluster in Oracle Kubernetes Engine (OKE), it's essential to correctly configure networking resources. These resources ensure connectivity, security, and efficient environment operation.
-
-The main components include:
-
-### 1. VCN Configuration
-
-- Cluster foundation: The VCN (Virtual Cloud Network) needs a CIDR block wide enough (e.g., 10.0.0.0/16) to accommodate API endpoint, worker nodes, pods, and load balancers.
-- Regional subnets: simplify failover between availability domains.
-- DNS: enabling name resolution in the VCN is essential for communication.
-- Gateways: depending on public/private subnets, Internet Gateway, NAT Gateway, or both will be needed.
-- Route Tables: direct traffic to gateways as needed.
-
-### 2. Subnet Configuration
-
-  - Each cluster needs multiple subnets:
-     - Subnet for Kubernetes API endpoint
-     - Subnet for worker nodes
-     - 1 or 2 subnets for load balancers (public or private)
-     - Subnet for pods
-     - Optional: subnet for bastion
-   - The subnet CIDR blocks should not overlap the pod space.
-
-### 3. Internet Gateway
-
-  - Required when public subnets (worker nodes, API endpoint, load balancers) need internet access.
-  - Configured in the route table with destination 0.0.0.0/0.
-
-### 4. NAT Gateway
-
-  - Used by private subnets that still need internet access (e.g., for updates).
-  - Allows secure internet egress without exposing internal resources.
-  - Added to the route table with destination 0.0.0.0/0.
-
-### 5. Service Gateway
-
-  - Essential for clusters with private subnets that need to access Oracle services (e.g., Object Storage).
-  - Configured in the same VCN as the cluster, pointing to All region services in Oracle Services Network.
-  - Route table should include rule directing service traffic to the Service Gateway.
-
-### 6. Route Table Configuration
-
-  - Public subnets (worker nodes, load balancers, API endpoint): route to Internet Gateway (0.0.0.0/0).
-  - Private subnets: route to NAT Gateway (0.0.0.0/0) + Service Gateway (Oracle services).
-  - Pods: if in private subnets with VCN-native CNI plugin, need route to NAT Gateway and Service Gateway.
-
-### 7. DHCP Options
-
-  - Configure DHCP with DNS type = Internet and VCN resolver.
-  - Default configuration already meets most cases.
-
-### 8. Security Rules
-
-  - Defined in Network Security Groups (NSG) (recommended) or in Security Lists.
-  - Need to ensure adequate ingress and egress rules for:
-     - Kubernetes API endpoint
-     - Worker nodes
-     - Pods (with VCN-native networking)
-     - Load balancers
-     - Bastion (when applicable)
-  - Rules can be summed if configured in NSG + Security Lists.
-
-## 2.1 Accessing a Cluster Using Kubectl
-
-Kubectl is the main command-line tool for managing Kubernetes clusters created with OCI Container Engine for Kubernetes (OKE).
-
-### 📌 Prerequisites
-
-- Have kubectl installed locally or use Cloud Shell, which comes with kubectl pre-configured.
-- Configure the kubeconfig file, responsible for storing cluster access details.
-
-### 📂 The kubeconfig file
-
-- Default file: ~/.kube/config.
-- Contains the necessary information to access the cluster.
-- Allows managing multiple clusters through contexts.
-- The current-context field defines which cluster kubectl commands will be directed to.
-
-🔑 Important point:
-
-The kubeconfig file includes an OCI command that dynamically generates an authentication token whenever a kubectl command is executed.
-
-- This token is:
-   - Short-lived
-   - Specific to the cluster
-   - Specific to each user
-
-### ⚙️ Integration with OCI CLI profiles
-
-- The command present in kubeconfig uses the current OCI CLI profile to generate tokens.
-- If you use multiple profiles (multi-tenancy), you can specify which profile to use:
-
-```bash
-
-export OCI_CLI_PROFILE=<profile-name>
-
-```
-
-
-- Where <profile-name> corresponds to the name defined in the OCI CLI configuration file.
-
-### ✅ Verifying cluster access
-
-After correctly configuring kubeconfig:
-
-
-```bash
-
-kubectl get nodes
-
-```
-
-- The command should return the list of available nodes in the cluster.
-
-### 🔐 Integration with CI/CD and MFA
-
-- For automation with CI/CD tools, it is necessary to use Service Accounts with authentication tokens in kubeconfig.
-
-- In environments protected with MFA (Multi-Factor Authentication):
-
-- Update kubeconfig with extra parameters (--profile, --auth, security token).
-
-- Configure the OCI_CLI_PROFILE environment variable for the profile verified by MFA.
-
-Example:
-
-```bash
-
-export OCI_CLI_PROFILE=<mfa-profile>
-
-```
-
-#2. Accessing a Cluster Using Cloud Shell and Local Terminal
-
-To manage a Kubernetes cluster in OCI (OKE), we use kubectl, which needs to be configured to connect to the correct cluster via the kubeconfig file. There are two main ways to access it: Cloud Shell and Local Shell.
-
-### ☁️ 1. Cloud Shell Access
-
-- If the cluster's Kubernetes API endpoint has a public IP address, it can be accessed via Cloud Shell.
-
-- In the OKE Console, click on Access Cluster.
-
-- A window will appear with the exact command to configure the kubeconfig file.
-
-- If a kubeconfig file already exists in the default location, the new cluster information will be added as a new context.
-
-- If you want to save the kubeconfig in another location or with a different name, you need to configure the KUBECONFIG environment variable pointing to that file.
-
-- To validate access:
-
-```bash
-
-kubectl get nodes
-
-```
-
-→ Must list the cluster nodes.
-
-### 💻 2. Local Terminal Access
-
-- If the Kubernetes API endpoint does not have a public IP address, it is still possible to access it locally, provided your network is peered with the cluster's VCN.
-
-- Main steps:
-
-    - Generate an API Signing Key pair and register the public key in the user's OCI Console.
-
-    - Install and configure the OCI CLI, which will be used to interact with the cluster.
-
-    - Ensure that kubectl is installed on your machine and that its version is compatible with the Kubernetes version in the control plane.
-
-    - Configure the kubeconfig file using the OCI CLI, saving it in the default directory (~/.kube/config) or specifying another path via the KUBECONFIG variable.
-
-- To validate access:
-
-```bash
-
-kubectl version
-kubectl get nodes
-
-```
-
-- kubectl version → shows the local kubectl version and the Kubernetes version on the control plane.
-   - kubectl get nodes → returns the cluster nodes.
-
-### ✅ Summary:
-
-- Cloud Shell → simplified access when the cluster has a public IP.
-- Local Terminal → requires additional configuration (API keys + OCI CLI + kubeconfig), but allows access even without a public IP, as long as the network is connected to the cluster's VCN.
-
-## 2.2 Connecting to Managed Nodes Using SSH
+## 1.7 Connecting to Managed Nodes Using SSH
 
 During a Kubernetes cluster's lifecycle, you may need to access worker nodes for tasks such as maintenance, configuration inspection, log collection, or troubleshooting. This access should be enabled when needed and disabled after use, ensuring security.
 
 SSH access can be done through Cloud Shell or local terminal, but brings additional risks as it exposes worker nodes to external connections.
 
-### 🔑 Prerequisites
+### Prerequisites
 
 - If an SSH public key was provided during managed node pool creation, it's already installed on all worker nodes in that pool.
 - Only worker nodes can be accessed via SSH (virtual nodes do not allow SSH).
 
-### 🌐 1. Worker Nodes in Public Subnet
+### Worker Nodes in Public Subnet
 
 - Before connecting, you need to create an ingress rule in the Network Security Group (NSG) or Security List of the subnet:
    - Allow SSH (port 22).
@@ -817,23 +392,439 @@ chmod 600 /caminho/para/minha_chave
 
 ```
 
-### 🔒 2. Worker Nodes in Private Subnet
+### Worker Nodes in Private Subnet
 
 - These nodes only have private IPs, accessible only within the VCN.
 - Access methods:
    - Cloud Shell private access, connecting without exposing nodes to the internet.
    - OCI Bastion Service (recommended by Oracle), which creates a secure layer for external connections.
 
-### ✅ Summary
+### Summary
 
 - Public Subnet → direct SSH access with public IP (subject to security rules).
 - Private Subnet → restricted access; recommended to use OCI Bastion Service or Cloud Shell Private Access.
 
 Always protect the private key and apply correct permissions.
 
+
+# 2. Setting up OKE Cluster access 
+
+## 2.1 Basic and Advanced Kubernetes Cluster
+
+When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
+
+### Basic Cluster
+
+- Supports all essential Kubernetes and OKE functionalities.
+- Includes a Service Level Objective (SLO), meaning Oracle guarantees a minimum level of availability, but there is no financial SLA (no compensation in case of failure).
+- Does not support:
+  - Virtual Node Pools.
+  - Granular configuration and advanced management of cluster add-ons.
+  - Workload Identity for advanced security.
+  - Scalability for larger numbers of worker nodes.
+  - Financial SLA for the Kubernetes API Server.
+
+### Enhanced Cluster
+
+- Supports all Basic Cluster functionalities and adds advanced features:
+  - Virtual Nodes: simplify infrastructure management, eliminating the need to manually manage worker nodes.
+  - Managed Cluster Add-ons: granular control over add-ons (CoreDNS, kube-proxy, Kubernetes Dashboard, etc.), version selection, enable/disable, and automatic updates.
+  - Increased scalability: allows a larger number of worker nodes in the same cluster, reducing operational overhead and improving resource utilization.
+  - Workload Identity: integration with OCI IAM policies so applications in pods can directly access OCI resources with specific permissions.
+  - Security monitoring: OCI Audit records all API calls made by Kubernetes workloads.
+  - Financial SLA: guarantees availability and uptime of the Kubernetes API Server, with compensation in case of failures.
+
+### Important points when creating clusters
+- Via Console: by default, a new cluster is created as Enhanced, unless explicitly configured as Basic.
+- Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
+- It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
+
+## 2.2 Prerequisites for Creating an OKE Cluster
+
+Before creating an OKE (Oracle Kubernetes Engine) Cluster, some fundamental prerequisites need to be met to ensure successful configuration.
+
+1. Tenancy in Oracle Cloud Infrastructure (OCI)
+
+- You need to have access to a tenancy (Oracle Cloud account).
+- OKE is available in all OCI regions, so it can be used regardless of location.
+- The tenancy serves as the foundation for all cluster configuration and deployment.
+
+Quotas (Service Limits)
+
+It's essential to verify that the tenancy has sufficient resource limits to support the cluster. Among the main ones:
+
+- Compute Instance Quota: number of CPU cores and memory available for compute instances.
+
+  - For a basic cluster, at least 1 compute instance is required.
+  - For a highly available cluster in a region with 3 ADs (Availability Domains), at least 3 compute instances are required (one in each AD).
+
+- Block Volume Quota: required to create Persistent Volumes in Kubernetes.
+ 
+  - Each persistent volume claim must request at least 50 GB.
+
+- Load Balancer Quota: required if cluster services need to expose applications through load balancers.
+- VCN and Subnet Quota: there must be availability of virtual networks and subnets in the tenancy to support cluster infrastructure.
+
+Dedicated Compartment
+
+- It's recommended to create a dedicated compartment for OKE resources.
+- This compartment will contain elements such as:
+
+  - Virtual Cloud Network (VCN)
+  - Subnets
+  - Internet Gateways
+  - Route Tables
+  - Security Lists
+
+- Best practice: create one compartment per team to facilitate organization and governance.
+
+Networking Resources
+
+- The network must be configured before cluster creation.
+- Includes VCNs, regional subnets (preferably for high availability), gateways, routes, and security rules.
+- During cluster creation, you can choose to:
+
+  - Let OKE automatically create and configure the network.
+  - Use pre-existing networking resources (pre-configured).
+
+Policies and Permissions (IAM Policies)
+
+- The user needs to be in a group with adequate permissions to manage OKE.
+- Options:
+
+  - Be part of the Tenancy Administrators group.
+  - Be part of a group with specific policies for Container Engine for Kubernetes.
+
+- Policies are fundamental to define who can create, manage, and access clusters.
+
+Cluster Access Tools
+
+- kubectl (Kubernetes CLI) is required.
+
+  - Can be used through OCI CloudShell or installed locally.
+
+- Each user must configure their kubeconfig file for the cluster (not shareable between users).
+- Additionally, the user needs adequate permissions (defined via IAM policies) to operate in the cluster.
+
+## 2.3 Policy Configuration for Cluster Creation and Deployment
+
+To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to configure policies in OCI Identity and Access Management (IAM). These policies define which user groups can perform specific actions on cluster-related resources.
+
+### Admin Group (Tenancy Default)
+
+- When a tenancy is created, the Administrators group is automatically configured.
+- Users in this group have broad permissions and can manage resources without needing additional policies.
+
+### Policies for Users Outside the Administrators Group
+
+- If permissions need to be granted to other groups, specific policies must be created.
+- These policies allow groups to:
+
+  - Create, update, and delete clusters and node pools.
+  - Manage instances, networks, and IPs.
+  - Configure networking resources associated with OKE.
+
+### Required Policies
+
+Examples of essential policies:
+
+- Allow group <group-name> to manage instance-family in <location>
+- Allow group <group-name> to use subnets in <location>
+- Allow group <group-name> to read virtual-network-family in <location>
+- Allow group <group-name> to use network-security-groups in <location>
+- Allow group <group-name> to use vnics in <location>
+- Allow group <group-name> to inspect compartments in <location>
+- Allow group <group-name> to use private-ips in <location>
+- Allow group <group-name> to manage public-ips in <location>
+
+Notes:
+
+- <group-name> should be replaced with the user group name.
+- <location> can be tenancy (root) or a specific compartment.
+- For VCN-native clusters: use private-ips is mandatory.
+- For clusters with public API endpoint, use vnics, use private-ips and manage public-ips permissions are also required.
+
+### Global Policy (Catch-all Policy)
+
+A broader policy can be configured to simplify permissions:
+
+- Allow group <group-name> to manage cluster-family in <location>
+
+This policy guarantees complete administrative access to cluster-related resources.
+
+### Permissions for Automatic Network Creation (Quick Create)
+
+If users are allowed to create clusters with automatic network via Quick Create, it's necessary to grant:
+
+- Allow group <group-name> to manage vcns in <location>
+- Allow group <group-name> to manage subnets in <location>
+- Allow group <group-name> to manage internet-gateways in <location>
+- Allow group <group-name> to manage nat-gateways in <location>
+- Allow group <group-name> to manage route-tables in <location>
+- Allow group <group-name> to manage security-lists in <location>
+
+### Optional Policies
+
+In addition to required ones, some policies can expand control and security:
+
+- Cloud Shell:
+  - Allow group <group-name> to use cloud-shell in tenancy
+
+- Vault and Encryption:
+  - Allow group <group-name> to read vaults in <location>
+  - Allow group <group-name> to read keys in <location>
+
+- Clusters and Node Pools:
+  - Allow group <group-name> to inspect clusters in <location>
+  - Allow group <group-name> to use cluster-node-pools in <location>
+  - Allow group <group-name> to read cluster-work-requests in <location>
+
+- Service Gateway:
+  - Allow group <group-name> to manage service-gateways in <location>
+  - Allows cluster nodes to access resources within the region without exposing traffic to the public internet.
+
+- Capacity Reservation:
+  - Allow group <group-name> to use compute-capacity-reservations in <location>
+
+## 2.4 Creating Kubernetes Clusters Using Console Workflows
+
+Creating Kubernetes clusters in Oracle Kubernetes Engine (OKE) can be done in different ways, depending on the desired level of control and customization. The process can be performed via Console, CLI, API, or with Resource Manager/Terraform.
+
+### Permission Prerequisites
+
+- You must be a member of the tenancy's Administrators group or be in a group with adequate permissions configured through IAM policies.
+
+### Quick Create Workflow
+
+Quick Create is the fastest way to create a Kubernetes cluster.
+
+  - Uses default configurations to speed up the process.
+  - Automatically creates necessary networking resources:
+     - Regional subnets for Kubernetes API endpoint,
+     - Subnets for worker nodes,
+     - Subnets for load balancers.
+   - The load balancer receives a public subnet.
+   - For the API endpoint and worker nodes, you can choose whether subnets will be public or private.
+
+  This method is ideal for those who want fast provisioning without needing to manually configure all resources.
+
+### Custom Create Workflow
+
+Custom Create offers greater control and customization.
+
+  - Allows configuring detailed cluster properties, including:
+     - Existing networking resources (VCN, subnets, gateways, etc.),
+     - Choice between public or private subnets,
+     - Encryption with Vault keys,
+     - Node pool definitions at creation time or later.
+   - It's possible to create a cluster without node pools initially, and add them later.
+     - This approach is recommended when you want to install Calico or another network policy provider before creating pods, avoiding rework.
+
+  This method is ideal for more complex scenarios requiring flexibility and total control.
+
+### Other Ways to Create Clusters
+
+Besides the console, clusters can be created via:
+
+  - CLI (Command Line Interface):
+     - Offers commands to configure and manage OKE directly through the terminal.
+  - API (Application Programming Interface):
+     - Allows cluster creation through REST service calls.
+     - Compatible with various SDKs (Java, Python, etc.).
+   - Terraform Modules / Resource Manager:
+     - OCI provides official Terraform modules for OKE.
+     - Automate cluster configuration, reducing time and effort.
+     - Can be used via Resource Manager Stack in the Console.
+
+## 2.5 Network Resource Configuration for Custom Cluster Creation and Deployment
+
+When creating a custom cluster in Oracle Kubernetes Engine (OKE), it's essential to correctly configure networking resources. These resources ensure connectivity, security, and efficient environment operation.
+
+The main components include:
+
+### VCN Configuration
+
+- Cluster foundation: The VCN (Virtual Cloud Network) needs a CIDR block wide enough (e.g., 10.0.0.0/16) to accommodate API endpoint, worker nodes, pods, and load balancers.
+- Regional subnets: simplify failover between availability domains.
+- DNS: enabling name resolution in the VCN is essential for communication.
+- Gateways: depending on public/private subnets, Internet Gateway, NAT Gateway, or both will be needed.
+- Route Tables: direct traffic to gateways as needed.
+
+### Subnet Configuration
+
+  - Each cluster needs multiple subnets:
+     - Subnet for Kubernetes API endpoint
+     - Subnet for worker nodes
+     - 1 or 2 subnets for load balancers (public or private)
+     - Subnet for pods
+     - Optional: subnet for bastion
+   - The subnet CIDR blocks should not overlap the pod space.
+
+### Internet Gateway
+
+  - Required when public subnets (worker nodes, API endpoint, load balancers) need internet access.
+  - Configured in the route table with destination 0.0.0.0/0.
+
+### NAT Gateway
+
+  - Used by private subnets that still need internet access (e.g., for updates).
+  - Allows secure internet egress without exposing internal resources.
+  - Added to the route table with destination 0.0.0.0/0.
+
+### Service Gateway
+
+  - Essential for clusters with private subnets that need to access Oracle services (e.g., Object Storage).
+  - Configured in the same VCN as the cluster, pointing to All region services in Oracle Services Network.
+  - Route table should include rule directing service traffic to the Service Gateway.
+
+### Route Table Configuration
+
+  - Public subnets (worker nodes, load balancers, API endpoint): route to Internet Gateway (0.0.0.0/0).
+  - Private subnets: route to NAT Gateway (0.0.0.0/0) + Service Gateway (Oracle services).
+  - Pods: if in private subnets with VCN-native CNI plugin, need route to NAT Gateway and Service Gateway.
+
+### DHCP Options
+
+  - Configure DHCP with DNS type = Internet and VCN resolver.
+  - Default configuration already meets most cases.
+
+### Security Rules
+
+  - Defined in Network Security Groups (NSG) (recommended) or in Security Lists.
+  - Need to ensure adequate ingress and egress rules for:
+     - Kubernetes API endpoint
+     - Worker nodes
+     - Pods (with VCN-native networking)
+     - Load balancers
+     - Bastion (when applicable)
+  - Rules can be summed if configured in NSG + Security Lists.
+
+## 2.6 Accessing a Cluster Using Kubectl
+
+Kubectl is the main command-line tool for managing Kubernetes clusters created with OCI Container Engine for Kubernetes (OKE).
+
+### Prerequisites
+
+- Have kubectl installed locally or use Cloud Shell, which comes with kubectl pre-configured.
+- Configure the kubeconfig file, responsible for storing cluster access details.
+
+### The kubeconfig file
+
+- Default file: ~/.kube/config.
+- Contains the necessary information to access the cluster.
+- Allows managing multiple clusters through contexts.
+- The current-context field defines which cluster kubectl commands will be directed to.
+
+Important point:
+
+The kubeconfig file includes an OCI command that dynamically generates an authentication token whenever a kubectl command is executed.
+
+- This token is:
+   - Short-lived
+   - Specific to the cluster
+   - Specific to each user
+
+### Integration with OCI CLI profiles
+
+- The command present in kubeconfig uses the current OCI CLI profile to generate tokens.
+- If you use multiple profiles (multi-tenancy), you can specify which profile to use:
+
+```bash
+
+export OCI_CLI_PROFILE=<profile-name>
+
+```
+
+
+- Where <profile-name> corresponds to the name defined in the OCI CLI configuration file.
+
+### Verifying cluster access
+
+After correctly configuring kubeconfig:
+
+
+```bash
+
+kubectl get nodes
+
+```
+
+- The command should return the list of available nodes in the cluster.
+
+### Integration with CI/CD and MFA
+
+- For automation with CI/CD tools, it is necessary to use Service Accounts with authentication tokens in kubeconfig.
+
+- In environments protected with MFA (Multi-Factor Authentication):
+
+- Update kubeconfig with extra parameters (--profile, --auth, security token).
+
+- Configure the OCI_CLI_PROFILE environment variable for the profile verified by MFA.
+
+Example:
+
+```bash
+
+export OCI_CLI_PROFILE=<mfa-profile>
+
+```
+
+## Accessing a Cluster Using Cloud Shell and Local Terminal
+
+To manage a Kubernetes cluster in OCI (OKE), we use kubectl, which needs to be configured to connect to the correct cluster via the kubeconfig file. There are two main ways to access it: Cloud Shell and Local Shell.
+
+### Cloud Shell Access
+
+- If the cluster's Kubernetes API endpoint has a public IP address, it can be accessed via Cloud Shell.
+
+- In the OKE Console, click on Access Cluster.
+
+- A window will appear with the exact command to configure the kubeconfig file.
+
+- If a kubeconfig file already exists in the default location, the new cluster information will be added as a new context.
+
+- If you want to save the kubeconfig in another location or with a different name, you need to configure the KUBECONFIG environment variable pointing to that file.
+
+- To validate access:
+
+```bash
+
+kubectl get nodes
+
+```
+
+→ Must list the cluster nodes.
+
+### Local Terminal Access
+
+- If the Kubernetes API endpoint does not have a public IP address, it is still possible to access it locally, provided your network is peered with the cluster's VCN.
+
+- Main steps:
+
+    - Generate an API Signing Key pair and register the public key in the user's OCI Console.
+
+    - Install and configure the OCI CLI, which will be used to interact with the cluster.
+
+    - Ensure that kubectl is installed on your machine and that its version is compatible with the Kubernetes version in the control plane.
+
+    - Configure the kubeconfig file using the OCI CLI, saving it in the default directory (~/.kube/config) or specifying another path via the KUBECONFIG variable.
+
+- To validate access:
+
+```bash
+
+kubectl version
+kubectl get nodes
+
+```
+
+- kubectl version → shows the local kubectl version and the Kubernetes version on the control plane.
+   - kubectl get nodes → returns the cluster nodes.
+
+
 ## 2.3 Configuring a Bastion for Cluster Access – Part I
 
-### 📌 Why Use Bastion?
+### Why Use Bastion?
 
 - To perform operations on the cluster with kubectl or access worker nodes, you need access to the Kubernetes API endpoint.
 - When the endpoint and nodes are in private subnets, security rules may prevent direct access.
