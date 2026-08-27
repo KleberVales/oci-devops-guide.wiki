@@ -104,31 +104,8 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
   - Container Runtime (CRI-O or containerd).
 - Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
-## 1.3 Kubernetes Serverless with Virtual Nodes
 
-OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
-
-### Virtual Nodes
-
-- Are fully managed, highly available nodes that present themselves to Kubernetes as real nodes.
-- Based on the CNCF Virtual Kubelet project, which translates the integration between Kubernetes and OCI.
-- Oracle is the first major cloud provider to offer a fully managed serverless Kubernetes solution.
-- Located within a single Availability Domain and Fault Domain in OCI.
-
-### Main Components:
-
-Pod Management → pod lifecycle management is handled by Virtual Kubelet.\
-Container Instance Management → container execution using OCI container instances.
-
-### Characteristics and Benefits
-
-- Simplified scalability: supports up to 1,000 pods per Virtual Node (with expectations to increase this limit).
-- Optimized cost: you pay only for resources consumed by applications, without costs for idle infrastructure.
-- High pod density: supports more than 10 times the number of pods compared to a traditional node.
-- Application focus: eliminates concerns about upgrades, troubleshooting, or node capacity.
-- Serverless Kubernetes Experience: offers native elasticity and strong isolation through OCI Container Instances.
-
-## 1.4 Supported Images and Shapes for Worker Nodes
+## 1.3 Supported Images and Shapes for Worker Nodes
 
 When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize worker nodes by choosing both the operating system image and the shape (CPU and memory configuration). This flexibility allows adapting the cluster to specific application needs.
 
@@ -209,7 +186,7 @@ oci ce node-pool-options get --node-pool-options-id all
 
 ```
 
-## 1.5 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+## 1.4 Understanding Network Connectivity for Pods in Worker Nodes – Part I
 
 In Kubernetes, pods need unique and routable IP addresses to communicate:
 
@@ -274,7 +251,7 @@ Important: a cluster (or node pool within it) must use a single type of CNI plug
      - Supports up to 512 nodes in the cluster.
    - For more than 512 nodes → use custom create with larger CIDR.
 
-## 1.6 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+## 1.5 Understanding Network Connectivity for Pods in Worker Nodes – Part II
 
 ### OCI VCN-native Pod Networking CNI Plugin
 
@@ -330,7 +307,7 @@ The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is
      kubectl logs -n kube-system daemonset/vcn-ip-native-cni
    ```
 
-## 1.7 Connecting to Managed Nodes Using SSH
+## 1.6 Connecting to Managed Nodes Using SSH
 
 During a Kubernetes cluster's lifecycle, you may need to access worker nodes for tasks such as maintenance, configuration inspection, log collection, or troubleshooting. This access should be enabled when needed and disabled after use, ensuring security.
 
@@ -917,9 +894,9 @@ and target.port = 6443
 - Get the SSH Tunnel command (includes private key, local port, session IP and port).
 - Execute the SSH Tunnel command in local terminal or Cloud Shell.
 
-➡️ From there, kubectl commands can be executed until the session times out.
+From there, kubectl commands can be executed until the session times out.
 
-### ✅ Summary
+### Summary
 
 - OCI Bastion Service ensures secure access to API endpoint and worker nodes in private subnets.
 - Administrators configure network, policies, and bastion.
@@ -927,14 +904,14 @@ and target.port = 6443
 
 ## 2.4 Configuring a Bastion for Cluster Access – Part II
 
-### 📌 Context
+### Context
 
 In this second part, the focus is on enabling SSH access to cluster worker nodes through OCI Bastion Service.
 While the first part covered access to the Kubernetes API endpoint, we'll now see how to configure the bastion to allow direct node management.
 
-### 👥 Responsibilities and Steps
+### Responsibilities and Steps
 
-#### 🔹 VCN Administrator
+#### VCN Administrator
 
 Responsible for configuring the network so the bastion can mediate SSH connections to worker nodes.
 
@@ -949,7 +926,7 @@ Steps:
   - Egress Rule (TCP/22) → Allow traffic from bastion subnet to worker node subnet (SSH).
   - Ingress Rule (TCP/22) → Allow incoming traffic in worker node subnet from the bastion.
 
-#### 🔹 Cluster Administrator
+#### Cluster Administrator
 
 Responsible for enabling nodes and creating the bastion.
 
@@ -966,7 +943,7 @@ Steps:
 - Configure IAM Policies so users have permission to create sessions and use the bastion.
   - If necessary, restrict permissions to limit access scope to resources.
 
-#### 🔹 Cluster User
+#### Cluster User
 
 Responsible for starting bastion sessions and performing SSH access.
 
@@ -984,13 +961,13 @@ Steps:
 
 - After establishing the tunnel, the user will have direct SSH access to the worker node, valid until session timeout.
 
-### ✅ Benefits
+### Benefits
 
 - The bastion acts as a secure intermediary for SSH.
 - Allows auditing and access control to worker nodes.
 - Ensures only authorized users can interact with nodes, reducing infrastructure exposure.
 
-### 📌 Final Summary
+### Final Summary
 
 - VCN Admin → Configures network and security rules.
 - Cluster Admin → Activates bastion agent, creates bastion and defines IAM policies.
@@ -1003,7 +980,7 @@ Steps:
 
 When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you can choose between Managed Nodes or Virtual Nodes. Although both support running containerized applications, there are important differences in terms of management, scalability, networking, and costs.
 
-### ⚙️ 1. Management Approach
+### Management Approach
 
 - Managed Nodes
    - Users are responsible for node management.
@@ -1015,7 +992,7 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
    - Available only in enhanced clusters.
    - User focuses only on applications, not infrastructure.
 
-### 🖥️ 2. Resource Allocation
+### Resource Allocation
 
 - Managed Nodes
    - Resource allocation at node pool level.
@@ -1025,7 +1002,7 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
    - Allocation at pod level.
    - User defines requests and limits directly in pod specification.
 
-### 🔀 3. Load Balancing
+### Load Balancing
 
 - Managed Nodes
    - Load balancing between worker nodes.
@@ -1036,7 +1013,7 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
    - Traffic is distributed to pod IP addresses.
    - Syntax: pod-ip:nodeport (vs. node-ip:nodeport).
 
-### 🌐 4. Pod Networking
+### Pod Networking
 
 - Managed Nodes
    - Support for VCN-Native Pod Networking and Flannel CNI Plugin.
@@ -1047,7 +1024,7 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
    - IPs are not pre-allocated before pod creation.
    - Need to configure NAT Gateway and Service Gateway in subnet route tables.
 
-### 📈 5. Scaling
+### Scaling
 
 - Managed Nodes
    - User manually adjusts cluster capacity (number of nodes and pools).
@@ -1058,7 +1035,7 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
    - Each virtual node supports up to 500 pods.
    - Possibility to increase pools or number of virtual nodes as needed.
 
-### 💰 6. Pricing
+### Pricing
 
 - Managed Nodes
    - Billing based on provisioned compute instances (nodes).
@@ -1066,35 +1043,20 @@ When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you c
 - Virtual Nodes
    - Billing based on exact resource consumption per pod (CPU and memory).
 
-### ✅ Summary
-
-Management Approach → How the cluster manages virtual nodes.
-In Virtual Nodes, the provider (e.g., OCI Virtual Node Pool) manages the infrastructure, you don't need to manage individual VMs.
-
-Resource Allocation → How CPU/memory are provisioned.
-In Virtual Nodes, resources are allocated on-demand for pods, without you having to "pre-reserve" capacity as you would with a physical node/VM.
-
-Load Balancing → How to distribute loads between pods running on virtual nodes.
-Kubernetes continues using Services and Ingress, but the backend can be virtual nodes with elastic scalability.
-
-Pod Networking → How pods in Virtual Nodes connect with each other and with external services.
-Typically use CNI plugin (Container Networking Interface) integrated with the cloud, so each pod gets an IP from VCN/Subnet.
-
-Scaling → Virtual Nodes allow elastic autoscaling, because there's no fixed VM limit; pods can be scheduled on-demand without waiting for physical node provisioning.
 
 ## 3.2 Prerequisites for Configuring Cluster with Virtual Nodes
 
 Creating clusters with Virtual Nodes in Oracle Kubernetes Engine requires attention to three main areas: IAM policies, node pool configuration, and network structure. Below are the detailed requirements:
 
-### 🔐 1. Required IAM Policies
+### Required IAM Policies
 
-✅ For all users (administrators and non-administrators)
+For all users (administrators and non-administrators)
 
 It's necessary to create a policy in the root compartment that authorizes the Container Engine for Kubernetes service to create container instances with VNICs connected to VCN subnets.
 
 - This policy is mandatory for virtual nodes to be properly provisioned.
 
-### 👤 For non-administrator users
+### For non-administrator users
 
 In addition to the global policy, non-administrator users need specific permissions to:
 
@@ -1102,7 +1064,7 @@ In addition to the global policy, non-administrator users need specific permissi
 - Read virtual network family resources
 - Manage VNICs in the compartment
 
-### ⚙️ 2. Virtual Node Pool Configuration
+### Virtual Node Pool Configuration
 
 When creating a cluster with virtual nodes, you must configure a Virtual Node Pool with the following parameters:
 
@@ -1114,24 +1076,24 @@ When creating a cluster with virtual nodes, you must configure a Virtual Node Po
 
 Accurate resource definition ensures optimal performance for your applications.
 
-### 🌐 3. Network Configuration
+### Network Configuration
 
-- 🔸 Pod-to-Pod Communication
+- Pod-to-Pod Communication
    - Uses VCN-native pod networking
    - Requires a private regional subnet to host pods
    - Oracle recommends that the pod subnet and virtual node subnet be the same
 
-- 🔸 Network Security
+- Network Security
    - Use Network Security Groups (NSGs) to control access to pod subnet
    - It's possible to associate up to 5 NSGs per pool
    - NSGs are recommended instead of Security Lists
 
-- 🔸 Virtual Node Communication
+- Virtual Node Communication
    - Configure a private regional subnet or AD-specific subnet
    - This subnet should be different from the Load Balancer subnet
    - Ideally, it should be the same subnet used by pods
 
-### ✅ Conclusion
+### Conclusion
 
 To configure a cluster with virtual nodes in OKE, you need:
 
@@ -1143,15 +1105,15 @@ To configure a cluster with virtual nodes in OKE, you need:
 
 This topic covers essential tasks for creating, managing, and adjusting virtual node pools in Oracle Kubernetes Engine (OKE), plus explains how resource allocation (CPU, memory, and storage) works for pods running on these nodes.
 
-### 🧩 Virtual Node Pool Management
+### Virtual Node Pool Management
 
-- 🔹 Creation and Listing
+- Creation and Listing
    - Virtual Node Pools are created exclusively in enhanced clusters.
    - Can be created via Console, CLI, or API.
    - In pool listings, they are identified as "virtual" in the Node Type column.
    - To view details, access the clusters page, click the cluster name, and navigate to resources → Node Pools → Virtual Nodes.
 
-- 🔹 Update
+- Update
 
 You can:
 
@@ -1164,19 +1126,19 @@ You can:
    - Network Security Groups (NSGs)
    - Labels and Taints for scheduling control
 
-- 🔹 Deletion
+- Deletion
    - Node pool deletion is permanent and irreversible.
    - It's recommended to apply cordon (prevents new pods) and drain (relocates existing pods) commands before deletion to avoid interruptions.
 
-### 🧠 Virtual Node Management
+### Virtual Node Management
 
    - Virtual nodes are automatically created when configuring a Virtual Node Pool.
    - Can be listed and managed via Console, CLI, or API.
    - To get details of a specific node, go to cluster → Node Pools → Virtual Nodes → select the desired node.
 
-### 📊 Resource Allocation for Pods
+### Resource Allocation for Pods
 
-- 🔹 CPU and Memory
+- CPU and Memory
    - Allocation is done per pod, not per node.
    - Allocation rules:
       - If only limit is defined → OKE uses the limit value
@@ -1186,22 +1148,46 @@ You can:
 
 It's recommended to define request = limit to ensure predictability and efficiency.
 
-- 🔹 Maximum Capacity
+- Maximum Capacity
    - Depends on Virtual Node Pool shape.
    - Example: Standard.E3.Flex and Standard.E4.Flex → up to 64 cores / 128 vCPUs
 
-### 🌐 Network and Storage
+### Network and Storage
 
-- 🔸 Network Bandwidth
+- Network Bandwidth
    - Proportional to number of OCPUs: 1 Gbps per OCPU
    - Limits:
       - Minimum: 1 Gbps
       - Maximum: 40 Gbps
 
-- 🔸 Storage
+- Storage
    - Each pod receives 15 GB for container root filesystem
    - Part is used by container images
    - The remainder can be used as application temporary storage
+
+## 3.4Kubernetes Serverless with Virtual Nodes
+
+OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
+
+### Virtual Nodes
+
+- Are fully managed, highly available nodes that present themselves to Kubernetes as real nodes.
+- Based on the CNCF Virtual Kubelet project, which translates the integration between Kubernetes and OCI.
+- Oracle is the first major cloud provider to offer a fully managed serverless Kubernetes solution.
+- Located within a single Availability Domain and Fault Domain in OCI.
+
+### Main Components:
+
+Pod Management → pod lifecycle management is handled by Virtual Kubelet.\
+Container Instance Management → container execution using OCI container instances.
+
+### Characteristics and Benefits
+
+- Simplified scalability: supports up to 1,000 pods per Virtual Node (with expectations to increase this limit).
+- Optimized cost: you pay only for resources consumed by applications, without costs for idle infrastructure.
+- High pod density: supports more than 10 times the number of pods compared to a traditional node.
+- Application focus: eliminates concerns about upgrades, troubleshooting, or node capacity.
+- Serverless Kubernetes Experience: offers native elasticity and strong isolation through OCI Container Instances.
 
 
 # 4. Working with Self‐Managed Nodes 
