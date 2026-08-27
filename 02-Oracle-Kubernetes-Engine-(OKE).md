@@ -93,7 +93,18 @@ It is built on Kubernetes - an open source system that facilitates the deploymen
 - Facilitates collaboration by allowing granular access management in production clusters.
 - Integrates container orchestration with Oracle Cloud's advanced infrastructure, offering consistent performance.
 
-## 1.2 Basic and Advanced Kubernetes Cluster
+## 1.2 Managed Nodes (for comparison).
+
+Before understanding Virtual Nodes, it's important to remember how Managed Nodes work:
+
+- They are compute instances (VMs or bare metal) within the user's tenancy.
+- Require the team to configure, update, and manage Kubernetes on the nodes.
+- Include components such as:
+  - Kubelet: the host's "brain".
+  - Container Runtime (CRI-O or containerd).
+- Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
+
+## 1.3 Basic and Advanced Kubernetes Cluster
 
 When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
 
@@ -123,20 +134,9 @@ When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you mus
 - Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
 - It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
 
-## 1.3 Kubernetes Serverless with Virtual Nodes
+## 1.4 Kubernetes Serverless with Virtual Nodes
 
 OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
-
-### Managed Nodes (for comparison)
-
-Before understanding Virtual Nodes, it's important to remember how Managed Nodes work:
-
-- They are compute instances (VMs or bare metal) within the user's tenancy.
-- Require the team to configure, update, and manage Kubernetes on the nodes.
-- Include components such as:
-  - Kubelet: the host's "brain".
-  - Container Runtime (CRI-O or containerd).
-- Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
 ### Virtual Nodes
 
@@ -158,7 +158,7 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
 - Application focus: eliminates concerns about upgrades, troubleshooting, or node capacity.
 - Serverless Kubernetes Experience: offers native elasticity and strong isolation through OCI Container Instances.
 
-## 1.4 Supported Images and Shapes for Worker Nodes
+## 1.5 Supported Images and Shapes for Worker Nodes
 
 When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize worker nodes by choosing both the operating system image and the shape (CPU and memory configuration). This flexibility allows adapting the cluster to specific application needs.
 
@@ -239,7 +239,7 @@ oci ce node-pool-options get --node-pool-options-id all
 
 ```
 
-## 1.5 Prerequisites for Creating an OKE Cluster
+## 1.6 Prerequisites for Creating an OKE Cluster
 
 Before creating an OKE (Oracle Kubernetes Engine) Cluster, some fundamental prerequisites need to be met to ensure successful configuration.
 
@@ -306,7 +306,7 @@ It's essential to verify that the tenancy has sufficient resource limits to supp
 - Each user must configure their kubeconfig file for the cluster (not shareable between users).
 - Additionally, the user needs adequate permissions (defined via IAM policies) to operate in the cluster.
 
-## 1.6 Policy Configuration for Cluster Creation and Deployment
+## 1.7 Policy Configuration for Cluster Creation and Deployment
 
 To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to configure policies in OCI Identity and Access Management (IAM). These policies define which user groups can perform specific actions on cluster-related resources.
 
@@ -386,7 +386,7 @@ In addition to required ones, some policies can expand control and security:
 - Capacity Reservation:
   - Allow group <group-name> to use compute-capacity-reservations in <location>
 
-## 1.7 Creating Kubernetes Clusters Using Console Workflows
+## 1.8 Creating Kubernetes Clusters Using Console Workflows
 
 Creating Kubernetes clusters in Oracle Kubernetes Engine (OKE) can be done in different ways, depending on the desired level of control and customization. The process can be performed via Console, CLI, API, or with Resource Manager/Terraform.
 
@@ -436,7 +436,7 @@ Besides the console, clusters can be created via:
      - Automate cluster configuration, reducing time and effort.
      - Can be used via Resource Manager Stack in the Console.
 
-## 1.8 Network Resource Configuration for Custom Cluster Creation and Deployment
+## 1.9 Network Resource Configuration for Custom Cluster Creation and Deployment
 
 When creating a custom cluster in Oracle Kubernetes Engine (OKE), it's essential to correctly configure networking resources. These resources ensure connectivity, security, and efficient environment operation.
 
@@ -499,7 +499,7 @@ The main components include:
      - Bastion (when applicable)
   - Rules can be summed if configured in NSG + Security Lists.
 
-## 1.9 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part I
 
 In Kubernetes, pods need unique and routable IP addresses to communicate:
 
@@ -564,7 +564,7 @@ This communication is enabled by the Container Network Interface (CNI).
      - Supports up to 512 nodes in the cluster.
    - For more than 512 nodes → use custom create with larger CIDR.
 
-## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+## 1.11 Understanding Network Connectivity for Pods in Worker Nodes – Part II
 
 ### OCI VCN-native Pod Networking CNI Plugin
 
