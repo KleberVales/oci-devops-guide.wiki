@@ -183,7 +183,7 @@ Always protect the private key and apply correct permissions.
 
 # 2. Setting up OKE Cluster access 
 
-## 2.1 Basic and Advanced Kubernetes Cluster
+## 2.1 What is cluster in OKE
 
 When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
 
@@ -213,11 +213,13 @@ When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you mus
 - Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
 - It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
 
-## 2.2 Prerequisites for Creating an OKE Cluster
+## 2.2 Create a OKE Cluster
+
+### Prerequisites for Creating an OKE Cluster
 
 Before creating an OKE (Oracle Kubernetes Engine) Cluster, some fundamental prerequisites need to be met to ensure successful configuration.
 
-1. Tenancy in Oracle Cloud Infrastructure (OCI)
+Tenancy in Oracle Cloud Infrastructure (OCI)
 
 - You need to have access to a tenancy (Oracle Cloud account).
 - OKE is available in all OCI regions, so it can be used regardless of location.
@@ -280,16 +282,16 @@ Cluster Access Tools
 - Each user must configure their kubeconfig file for the cluster (not shareable between users).
 - Additionally, the user needs adequate permissions (defined via IAM policies) to operate in the cluster.
 
-## 2.3 Policy Configuration for Cluster Creation and Deployment
+### Policy Configuration for Cluster Creation and Deployment
 
 To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to configure policies in OCI Identity and Access Management (IAM). These policies define which user groups can perform specific actions on cluster-related resources.
 
-### Admin Group (Tenancy Default)
+#### Admin Group (Tenancy Default)
 
 - When a tenancy is created, the Administrators group is automatically configured.
 - Users in this group have broad permissions and can manage resources without needing additional policies.
 
-### Policies for Users Outside the Administrators Group
+#### Policies for Users Outside the Administrators Group
 
 - If permissions need to be granted to other groups, specific policies must be created.
 - These policies allow groups to:
@@ -298,7 +300,7 @@ To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to con
   - Manage instances, networks, and IPs.
   - Configure networking resources associated with OKE.
 
-### Required Policies
+#### Required Policies
 
 Examples of essential policies:
 
@@ -318,7 +320,7 @@ Notes:
 - For VCN-native clusters: use private-ips is mandatory.
 - For clusters with public API endpoint, use vnics, use private-ips and manage public-ips permissions are also required.
 
-### Global Policy (Catch-all Policy)
+#### Global Policy (Catch-all Policy)
 
 A broader policy can be configured to simplify permissions:
 
@@ -326,7 +328,7 @@ A broader policy can be configured to simplify permissions:
 
 This policy guarantees complete administrative access to cluster-related resources.
 
-### Permissions for Automatic Network Creation (Quick Create)
+#### Permissions for Automatic Network Creation (Quick Create)
 
 If users are allowed to create clusters with automatic network via Quick Create, it's necessary to grant:
 
@@ -337,7 +339,7 @@ If users are allowed to create clusters with automatic network via Quick Create,
 - Allow group <group-name> to manage route-tables in <location>
 - Allow group <group-name> to manage security-lists in <location>
 
-### Optional Policies
+#### Optional Policies
 
 In addition to required ones, some policies can expand control and security:
 
@@ -360,15 +362,15 @@ In addition to required ones, some policies can expand control and security:
 - Capacity Reservation:
   - Allow group <group-name> to use compute-capacity-reservations in <location>
 
-## 2.4 Creating Kubernetes Clusters Using Console Workflows
+### Creating Kubernetes Clusters Using Console Workflows
 
 Creating Kubernetes clusters in Oracle Kubernetes Engine (OKE) can be done in different ways, depending on the desired level of control and customization. The process can be performed via Console, CLI, API, or with Resource Manager/Terraform.
 
-### Permission Prerequisites
+#### Permission Prerequisites
 
 - You must be a member of the tenancy's Administrators group or be in a group with adequate permissions configured through IAM policies.
 
-### Quick Create Workflow
+#### Quick Create Workflow
 
 Quick Create is the fastest way to create a Kubernetes cluster.
 
@@ -382,7 +384,7 @@ Quick Create is the fastest way to create a Kubernetes cluster.
 
   This method is ideal for those who want fast provisioning without needing to manually configure all resources.
 
-### Custom Create Workflow
+#### Custom Create Workflow
 
 Custom Create offers greater control and customization.
 
@@ -396,7 +398,7 @@ Custom Create offers greater control and customization.
 
   This method is ideal for more complex scenarios requiring flexibility and total control.
 
-### Other Ways to Create Clusters
+#### Other Ways to Create Clusters
 
 Besides the console, clusters can be created via:
 
@@ -410,13 +412,13 @@ Besides the console, clusters can be created via:
      - Automate cluster configuration, reducing time and effort.
      - Can be used via Resource Manager Stack in the Console.
 
-## 2.5 Network Resource Configuration for Custom Cluster Creation and Deployment
+### Network Resource Configuration for Custom Cluster Creation and Deployment
 
 When creating a custom cluster in Oracle Kubernetes Engine (OKE), it's essential to correctly configure networking resources. These resources ensure connectivity, security, and efficient environment operation.
 
 The main components include:
 
-### VCN Configuration
+#### VCN Configuration
 
 - Cluster foundation: The VCN (Virtual Cloud Network) needs a CIDR block wide enough (e.g., 10.0.0.0/16) to accommodate API endpoint, worker nodes, pods, and load balancers.
 - Regional subnets: simplify failover between availability domains.
@@ -424,7 +426,7 @@ The main components include:
 - Gateways: depending on public/private subnets, Internet Gateway, NAT Gateway, or both will be needed.
 - Route Tables: direct traffic to gateways as needed.
 
-### Subnet Configuration
+#### Subnet Configuration
 
   - Each cluster needs multiple subnets:
      - Subnet for Kubernetes API endpoint
@@ -434,35 +436,35 @@ The main components include:
      - Optional: subnet for bastion
    - The subnet CIDR blocks should not overlap the pod space.
 
-### Internet Gateway
+#### Internet Gateway
 
   - Required when public subnets (worker nodes, API endpoint, load balancers) need internet access.
   - Configured in the route table with destination 0.0.0.0/0.
 
-### NAT Gateway
+#### NAT Gateway
 
   - Used by private subnets that still need internet access (e.g., for updates).
   - Allows secure internet egress without exposing internal resources.
   - Added to the route table with destination 0.0.0.0/0.
 
-### Service Gateway
+#### Service Gateway
 
   - Essential for clusters with private subnets that need to access Oracle services (e.g., Object Storage).
   - Configured in the same VCN as the cluster, pointing to All region services in Oracle Services Network.
   - Route table should include rule directing service traffic to the Service Gateway.
 
-### Route Table Configuration
+#### Route Table Configuration
 
   - Public subnets (worker nodes, load balancers, API endpoint): route to Internet Gateway (0.0.0.0/0).
   - Private subnets: route to NAT Gateway (0.0.0.0/0) + Service Gateway (Oracle services).
   - Pods: if in private subnets with VCN-native CNI plugin, need route to NAT Gateway and Service Gateway.
 
-### DHCP Options
+#### DHCP Options
 
   - Configure DHCP with DNS type = Internet and VCN resolver.
   - Default configuration already meets most cases.
 
-### Security Rules
+#### Security Rules
 
   - Defined in Network Security Groups (NSG) (recommended) or in Security Lists.
   - Need to ensure adequate ingress and egress rules for:
@@ -473,16 +475,18 @@ The main components include:
      - Bastion (when applicable)
   - Rules can be summed if configured in NSG + Security Lists.
 
-## 2.6 Accessing a Cluster Using Kubectl
+## 2.3
+
+### Accessing a Cluster Using Kubectl
 
 Kubectl is the main command-line tool for managing Kubernetes clusters created with OCI Container Engine for Kubernetes (OKE).
 
-### Prerequisites
+#### Prerequisites
 
 - Have kubectl installed locally or use Cloud Shell, which comes with kubectl pre-configured.
 - Configure the kubeconfig file, responsible for storing cluster access details.
 
-### The kubeconfig file
+#### The kubeconfig file
 
 - Default file: ~/.kube/config.
 - Contains the necessary information to access the cluster.
@@ -498,7 +502,7 @@ The kubeconfig file includes an OCI command that dynamically generates an authen
    - Specific to the cluster
    - Specific to each user
 
-### Integration with OCI CLI profiles
+#### Integration with OCI CLI profiles
 
 - The command present in kubeconfig uses the current OCI CLI profile to generate tokens.
 - If you use multiple profiles (multi-tenancy), you can specify which profile to use:
@@ -512,7 +516,7 @@ export OCI_CLI_PROFILE=<profile-name>
 
 - Where <profile-name> corresponds to the name defined in the OCI CLI configuration file.
 
-### Verifying cluster access
+#### Verifying cluster access
 
 After correctly configuring kubeconfig:
 
@@ -525,7 +529,7 @@ kubectl get nodes
 
 - The command should return the list of available nodes in the cluster.
 
-### Integration with CI/CD and MFA
+#### Integration with CI/CD and MFA
 
 - For automation with CI/CD tools, it is necessary to use Service Accounts with authentication tokens in kubeconfig.
 
@@ -543,11 +547,11 @@ export OCI_CLI_PROFILE=<mfa-profile>
 
 ```
 
-## Accessing a Cluster Using Cloud Shell and Local Terminal
+### Accessing a Cluster Using Cloud Shell and Local Terminal
 
 To manage a Kubernetes cluster in OCI (OKE), we use kubectl, which needs to be configured to connect to the correct cluster via the kubeconfig file. There are two main ways to access it: Cloud Shell and Local Shell.
 
-### Cloud Shell Access
+#### Cloud Shell Access
 
 - If the cluster's Kubernetes API endpoint has a public IP address, it can be accessed via Cloud Shell.
 
@@ -569,7 +573,7 @@ kubectl get nodes
 
 → Must list the cluster nodes.
 
-### Local Terminal Access
+#### Local Terminal Access
 
 - If the Kubernetes API endpoint does not have a public IP address, it is still possible to access it locally, provided your network is peered with the cluster's VCN.
 
@@ -596,15 +600,15 @@ kubectl get nodes
    - kubectl get nodes → returns the cluster nodes.
 
 
-## 2.3 Configuring a Bastion for Cluster Access – Part I
+### Configuring a Bastion for Cluster Access – Part I
 
-### Why Use Bastion?
+#### Why Use Bastion?
 
 - To perform operations on the cluster with kubectl or access worker nodes, you need access to the Kubernetes API endpoint.
 - When the endpoint and nodes are in private subnets, security rules may prevent direct access.
 - OCI Bastion Service solves this by providing a secure, controlled, and audited gateway to access resources in the VCN.
 
-### What is OCI Bastion Service?
+#### What is OCI Bastion Service?
 
 - Deploys a bastion host within the VCN, functioning as an intermediary for SSH connections.
 - Allows secure access to:
@@ -614,7 +618,7 @@ kubectl get nodes
 - Supports Private Endpoints, ensuring resources in private subnets are securely accessible.
 - Has granular access controls, allowing only authorized users to use the bastion.
 
-### Responsibilities
+#### Responsibilities
 
 - VCN Administrator
    - Creation of VCN, subnets, and security rules (for the cluster and for the bastion).
@@ -629,7 +633,7 @@ kubectl get nodes
 
 IAM Policies are fundamental to allow each group to perform their operations.
 
-### IAM Policies – Examples
+#### IAM Policies – Examples
 
 - Security Admins (manage the bastion):
   - manage bastion-family
@@ -655,7 +659,7 @@ IAM Policies are fundamental to allow each group to perform their operations.
   - read bastion-family
   - inspect tenancy
 
-### Network Configuration
+#### Network Configuration
 
 - Create a private subnet for the bastion in the same VCN as the cluster.
 - Add security rules:
@@ -663,7 +667,7 @@ IAM Policies are fundamental to allow each group to perform their operations.
    - Ingress → TCP/6443 in API endpoint subnet to allow traffic from bastion.
 - This ensures communication between bastion and Kubernetes API endpoint.
 
-### Cluster Administrator Steps
+#### Cluster Administrator Steps
 
 - Create a bastion in OCI Console.
 - Define properties:
@@ -671,7 +675,7 @@ IAM Policies are fundamental to allow each group to perform their operations.
 - Share the bastion OCID with cluster users.
 - Configure IAM Policies to limit accessible resources (e.g., only API endpoint, no SSH access to worker nodes).
 
-### Example Policy for Cluster Users
+#### Example Policy for Cluster Users
 
 Allows creating, connecting, and terminating bastion sessions to access the Kubernetes API endpoint on port 6443:
 
@@ -683,7 +687,7 @@ and target.port = 6443
 
 ```
 
-### Cluster User Steps
+#### Cluster User Steps
 
 - Create the kubeconfig file for the cluster (via OCI CLI).
 - Edit the kubeconfig → update the server: line with IP and port (6443).
@@ -693,22 +697,17 @@ and target.port = 6443
 
 From there, kubectl commands can be executed until the session times out.
 
-### Summary
 
-- OCI Bastion Service ensures secure access to API endpoint and worker nodes in private subnets.
-- Administrators configure network, policies, and bastion.
-- Users create secure sessions via bastion to operate on the cluster with kubectl.
+### Configuring a Bastion for Cluster Access – Part II
 
-## 2.4 Configuring a Bastion for Cluster Access – Part II
-
-### Context
+#### Context
 
 In this second part, the focus is on enabling SSH access to cluster worker nodes through OCI Bastion Service.
 While the first part covered access to the Kubernetes API endpoint, we'll now see how to configure the bastion to allow direct node management.
 
-### Responsibilities and Steps
+#### Responsibilities and Steps
 
-#### VCN Administrator
+##### VCN Administrator
 
 Responsible for configuring the network so the bastion can mediate SSH connections to worker nodes.
 
@@ -723,7 +722,7 @@ Steps:
   - Egress Rule (TCP/22) → Allow traffic from bastion subnet to worker node subnet (SSH).
   - Ingress Rule (TCP/22) → Allow incoming traffic in worker node subnet from the bastion.
 
-#### Cluster Administrator
+##### Cluster Administrator
 
 Responsible for enabling nodes and creating the bastion.
 
@@ -740,7 +739,7 @@ Steps:
 - Configure IAM Policies so users have permission to create sessions and use the bastion.
   - If necessary, restrict permissions to limit access scope to resources.
 
-#### Cluster User
+##### Cluster User
 
 Responsible for starting bastion sessions and performing SSH access.
 
@@ -758,13 +757,13 @@ Steps:
 
 - After establishing the tunnel, the user will have direct SSH access to the worker node, valid until session timeout.
 
-### Benefits
+#### Benefits
 
 - The bastion acts as a secure intermediary for SSH.
 - Allows auditing and access control to worker nodes.
 - Ensures only authorized users can interact with nodes, reducing infrastructure exposure.
 
-### Final Summary
+#### Final Summary
 
 - VCN Admin → Configures network and security rules.
 - Cluster Admin → Activates bastion agent, creates bastion and defines IAM policies.
