@@ -618,6 +618,8 @@ The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is
   - To check for pending updates:
    ```bash
      kubectl logs -n kube-system daemonset/vcn-ip-native-cni
+   ```
+
 
 
 
