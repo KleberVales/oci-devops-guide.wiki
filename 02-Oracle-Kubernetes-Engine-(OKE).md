@@ -187,7 +187,7 @@ Always protect the private key and apply correct permissions.
 
 When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
 
-### Basic Cluster
+### 1. Basic Cluster
 
 - Supports all essential Kubernetes and OKE functionalities.
 - Includes a Service Level Objective (SLO), meaning Oracle guarantees a minimum level of availability, but there is no financial SLA (no compensation in case of failure).
@@ -198,7 +198,7 @@ When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you mus
   - Scalability for larger numbers of worker nodes.
   - Financial SLA for the Kubernetes API Server.
 
-### Enhanced Cluster
+### 2. Enhanced Cluster
 
 - Supports all Basic Cluster functionalities and adds advanced features:
   - Virtual Nodes: simplify infrastructure management, eliminating the need to manually manage worker nodes.
@@ -215,7 +215,7 @@ When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you mus
 
 ## 2.2 Create a OKE Cluster
 
-### Prerequisites for Creating an OKE Cluster
+### 1. Prerequisites for Creating an OKE Cluster
 
 Before creating an OKE (Oracle Kubernetes Engine) Cluster, some fundamental prerequisites need to be met to ensure successful configuration.
 
@@ -282,7 +282,7 @@ Cluster Access Tools
 - Each user must configure their kubeconfig file for the cluster (not shareable between users).
 - Additionally, the user needs adequate permissions (defined via IAM policies) to operate in the cluster.
 
-### Policy Configuration for Cluster Creation and Deployment
+### 2. Policy Configuration for Cluster Creation and Deployment
 
 To create and manage clusters in Oracle Kubernetes Engine (OKE), you need to configure policies in OCI Identity and Access Management (IAM). These policies define which user groups can perform specific actions on cluster-related resources.
 
@@ -362,7 +362,7 @@ In addition to required ones, some policies can expand control and security:
 - Capacity Reservation:
   - Allow group <group-name> to use compute-capacity-reservations in <location>
 
-### Creating Kubernetes Clusters Using Console Workflows
+### 3. Creating Kubernetes Clusters Using Console Workflows
 
 Creating Kubernetes clusters in Oracle Kubernetes Engine (OKE) can be done in different ways, depending on the desired level of control and customization. The process can be performed via Console, CLI, API, or with Resource Manager/Terraform.
 
@@ -412,7 +412,7 @@ Besides the console, clusters can be created via:
      - Automate cluster configuration, reducing time and effort.
      - Can be used via Resource Manager Stack in the Console.
 
-### Network Resource Configuration for Custom Cluster Creation and Deployment
+### 4. Network Resource Configuration for Custom Cluster Creation and Deployment
 
 When creating a custom cluster in Oracle Kubernetes Engine (OKE), it's essential to correctly configure networking resources. These resources ensure connectivity, security, and efficient environment operation.
 
@@ -475,9 +475,9 @@ The main components include:
      - Bastion (when applicable)
   - Rules can be summed if configured in NSG + Security Lists.
 
-## 2.3
+## 2.3 Cluster access
 
-### Accessing a Cluster Using Kubectl
+### 1. Accessing a Cluster Using Kubectl
 
 Kubectl is the main command-line tool for managing Kubernetes clusters created with OCI Container Engine for Kubernetes (OKE).
 
@@ -547,7 +547,7 @@ export OCI_CLI_PROFILE=<mfa-profile>
 
 ```
 
-### Accessing a Cluster Using Cloud Shell and Local Terminal
+### 2. Accessing a Cluster Using Cloud Shell and Local Terminal
 
 To manage a Kubernetes cluster in OCI (OKE), we use kubectl, which needs to be configured to connect to the correct cluster via the kubeconfig file. There are two main ways to access it: Cloud Shell and Local Shell.
 
@@ -600,7 +600,7 @@ kubectl get nodes
    - kubectl get nodes → returns the cluster nodes.
 
 
-### Configuring a Bastion for Cluster Access – Part I
+### 3. Configuring a Bastion for Cluster Access – Part I
 
 #### Why Use Bastion?
 
@@ -698,7 +698,7 @@ and target.port = 6443
 From there, kubectl commands can be executed until the session times out.
 
 
-### Configuring a Bastion for Cluster Access – Part II
+### 4. Configuring a Bastion for Cluster Access – Part II
 
 #### Context
 
@@ -768,7 +768,6 @@ Steps:
 - VCN Admin → Configures network and security rules.
 - Cluster Admin → Activates bastion agent, creates bastion and defines IAM policies.
 - Cluster User → Creates session, executes SSH Tunnel and accesses worker nodes.
-
 
 # 3. Working with Virtual Nodes in OKE 
 
