@@ -104,209 +104,6 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
   - Container Runtime (CRI-O or containerd).
 - Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
-
-## 1.3 Supported Images and Shapes for Worker Nodes
-
-When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize worker nodes by choosing both the operating system image and the shape (CPU and memory configuration). This flexibility allows adapting the cluster to specific application needs.
-
-### Supported Images for Managed Nodes
-
-OKE supports different types of Oracle Linux images:
-
-Platform Images
-
-- Images provided by Oracle containing only the operating system.
-- During the first boot, OKE installs and configures the necessary software.
-- Examples: Oracle Linux 8.5, Oracle Linux 7.9.
-- Do not have explicit reference to Kubernetes or "OKE" in the name.
-
-OKE Images
-
-- Based on platform images, but optimized for use in OKE clusters.
-- Come pre-configured with necessary packages.
-- Significantly reduce node provisioning time (up to half compared to platform images).
-- Name follows the format:
-
- ```php-template
-
-    <platform-image-name>-OKE-<kubernetes-version>-<OKE-build-number>
-
-```
-
-Example: Oracle-Linux-8.7-Gen2-GPU-OKE-1.25.4-549.
-    - Must always match the Kubernetes version used in the node pool.
-
-Custom Images
-
-  - Created by the user from platform or OKE images.
-  - Allow including additional configurations, specific software, or customizations.
-  - Must contain Oracle Linux as base and access to a yum repository.
-  - Kubernetes is installed by OKE during provisioning, which may alter some kernel configurations.
-  - Support only for images returned by the command:
-
-```pgsql
-
-    oci ce node-pool-options get
-
-```
-
-### Supported Shapes
-
-Shapes define the computing power of worker nodes (CPU, memory, and hardware type).
-
-- Managed Nodes
-
-  - Supported:
-    - Flexible shapes (except burstable like VM.Standard.E3.Flex)
-    - Bare metal shapes (standard and GPU)
-    - HPC shapes (except RDMA networks)
-    - VM shapes (standard, GPU and Dense I/O)
-
-  - Not supported:
-    - Dedicated VM host shapes
-    - Micro VM shapes
-    - Bare metal HPC shapes on RDMA networks
-    - Burstable flexible shapes (VM.Standard.E3.Flex)
-
-- Virtual Nodes
-
-   - Supported:
-     - Pod.Standard.A1.Flex
-     - Pod.Standard.E3.Flex
-     - Pod.Standard.E4.Flex
-
-  - Not supported:
-    - All other shapes outside the list above.
-
-To check the shapes available in your tenancy:
-
-```bash
-
-oci ce node-pool-options get --node-pool-options-id all
-
-```
-
-## 1.4 Understanding Network Connectivity for Pods in Worker Nodes – Part I
-
-In Kubernetes, pods need unique and routable IP addresses to communicate:
-
-  - With each other,
-  - With the cluster control plane,
-  - With pods in other clusters,
-  - With services like storage,
-  - And, in some cases, with the internet.
-
-This communication is enabled by the Container Network Interface (CNI).
-
-### What is CNI?
-
-  - CNI (Container Network Interface) is a specification and set of libraries for configuring networks in Linux containers.
-  - It allows different plugins to be used to assign IPs and configure network connections in pods.
-
-### Role of CNI Plugins in Kubernetes
-
-  - Configure network interfaces for pods.
-  - Assign IP addresses and maintain active connections.
-  - Each network type uses a specific CNI plugin:
-     - VCN-native pod networking → OCI VCN-native CNI plugin
-     - Overlay network (e.g., Flannel) → Flannel CNI plugin
-
-Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
-
-### CNI Plugin Version Management
-
-  - When creating the cluster, it uses the latest plugin version.
-  - You can:
-     - Let Oracle manage updates automatically, or
-     - Opt for manual updates, taking responsibility for keeping the version aligned with cluster needs.
-
-### Flannel CNI Plugin
-
-  - Provides a private overlay network for pods.
-  - Does not use IPs from the VCN CIDR, allowing better address utilization.
-  - Ensures pods communicate within the cluster with isolation and security.
-  - Compatibility:
-     - Works with managed node pools
-     - Does not work with virtual node pools
-
-### How Flannel Works in Practice
-
-  - When creating a cluster with Flannel:
-     - You specify CIDR block for Kubernetes services.
-     - Also specify CIDR block for pods.
-  - Important restrictions:
-     - The pod CIDR cannot overlap the API endpoint, worker nodes, or load balancers CIDR.
-     - Each worker node receives a /25 CIDR block (128 addresses).
-         - 1 IP is reserved → 127 IPs available for pods per node.
-         - This is sufficient, since the pod limit per node is 110.
-
-### Cluster Pod CIDR Block
-
-  - Defines the total address space available for pods in the cluster.
-  - Configured as:
-     - Automatic in quick create, or
-     - Explicit in custom create.
-   - Cannot be changed after cluster creation.
-   - Default value: /16 CIDR block. 
-     - Supports up to 512 nodes in the cluster.
-   - For more than 512 nodes → use custom create with larger CIDR.
-
-## 1.5 Understanding Network Connectivity for Pods in Worker Nodes – Part II
-
-### OCI VCN-native Pod Networking CNI Plugin
-
-The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is used to optimize network connectivity for pods in Kubernetes clusters. It allows pods to use unique private IP addresses directly from VCN subnets, facilitating communication between pods, services, and OCI resources.
-
-### Subnet Structure
-
-#### Dual Subnet Configuration
-
-  - Worker nodes are connected to two different subnets in the node pool configuration.
-  - Creates a more flexible networking environment.
-
-#### Worker Node Subnet
-
-  - Facilitates communication between control plane processes (kube-apiserver, kube-controller-manager, kube-scheduler) and worker node processes (kubelet, kube-proxy).
-  - Can be public or private.
-
-#### Pod Subnet
-
-  - Enables pod-to-pod communication and direct access to pods via private pod IPs.
-  - Must be a regional subnet.
-  - Allows communication with OCI services (via Service Gateway) and with the internet (via NAT Gateway).
-
-### Functioning
-
-  - Each worker node has a primary VNIC with a main IP address.
-  - Can have secondary VNICs, each with multiple secondary IPs.
-  - Pods use secondary IPs assigned from a VNIC.
-  - Each VNIC supports up to 31 secondary IPs, which directly impacts the number of pods per node.
-
-### Important Considerations
-
-  - Supported in virtual and managed node pools.
-  - Requires Kubernetes 1.22 or higher.
-  - OKE images released before June 2022 should not be used.
-  - Compatible with service meshes like OCI Service Mesh, Istio and Linkerd (currently supported in Oracle Linux 7, OL8 support is planned).
-  - Worker nodes need to be on Kubernetes 1.26+ for service mesh.
-
-### Security
-
-  - It's necessary to configure specific security rules for pod and worker node subnets.
-  - Ingress and egress rules should be defined according to OCI official documentation.
-
-### Plugin Updates
-
-  - The plugin receives periodic updates.
-  - Updates can be:
-      - Automatic (default, done by Oracle).
-      - Manual (administrator chooses the version).
-  - Updates are only applied after worker node restarts.
-  - To check for pending updates:
-   ```bash
-     kubectl logs -n kube-system daemonset/vcn-ip-native-cni
-   ```
-
 ## 1.6 Connecting to Managed Nodes Using SSH
 
 During a Kubernetes cluster's lifecycle, you may need to access worker nodes for tasks such as maintenance, configuration inspection, log collection, or troubleshooting. This access should be enabled when needed and disabled after use, ensuring security.
@@ -1165,7 +962,7 @@ It's recommended to define request = limit to ensure predictability and efficien
    - Part is used by container images
    - The remainder can be used as application temporary storage
 
-## 3.4Kubernetes Serverless with Virtual Nodes
+## 3.4 Kubernetes Serverless with Virtual Nodes
 
 OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
 
@@ -1857,8 +1654,209 @@ OCI File Storage Service (FSS) is a durable, scalable, distributed, enterprise-g
 
 # 7. Administering and Managing OKE Clusters 
 
+## 7.1  Supported Images and Shapes for Worker Nodes
 
-## 7.1 Managing Worker Node Capacity Types
+When creating a cluster in Oracle Kubernetes Engine (OKE), you can customize worker nodes by choosing both the operating system image and the shape (CPU and memory configuration). This flexibility allows adapting the cluster to specific application needs.
+
+### Supported Images for Managed Nodes
+
+OKE supports different types of Oracle Linux images:
+
+Platform Images
+
+- Images provided by Oracle containing only the operating system.
+- During the first boot, OKE installs and configures the necessary software.
+- Examples: Oracle Linux 8.5, Oracle Linux 7.9.
+- Do not have explicit reference to Kubernetes or "OKE" in the name.
+
+OKE Images
+
+- Based on platform images, but optimized for use in OKE clusters.
+- Come pre-configured with necessary packages.
+- Significantly reduce node provisioning time (up to half compared to platform images).
+- Name follows the format:
+
+ ```php-template
+
+    <platform-image-name>-OKE-<kubernetes-version>-<OKE-build-number>
+
+```
+
+Example: Oracle-Linux-8.7-Gen2-GPU-OKE-1.25.4-549.
+    - Must always match the Kubernetes version used in the node pool.
+
+Custom Images
+
+  - Created by the user from platform or OKE images.
+  - Allow including additional configurations, specific software, or customizations.
+  - Must contain Oracle Linux as base and access to a yum repository.
+  - Kubernetes is installed by OKE during provisioning, which may alter some kernel configurations.
+  - Support only for images returned by the command:
+
+```pgsql
+
+    oci ce node-pool-options get
+
+```
+
+### Supported Shapes
+
+Shapes define the computing power of worker nodes (CPU, memory, and hardware type).
+
+- Managed Nodes
+
+  - Supported:
+    - Flexible shapes (except burstable like VM.Standard.E3.Flex)
+    - Bare metal shapes (standard and GPU)
+    - HPC shapes (except RDMA networks)
+    - VM shapes (standard, GPU and Dense I/O)
+
+  - Not supported:
+    - Dedicated VM host shapes
+    - Micro VM shapes
+    - Bare metal HPC shapes on RDMA networks
+    - Burstable flexible shapes (VM.Standard.E3.Flex)
+
+- Virtual Nodes
+
+   - Supported:
+     - Pod.Standard.A1.Flex
+     - Pod.Standard.E3.Flex
+     - Pod.Standard.E4.Flex
+
+  - Not supported:
+    - All other shapes outside the list above.
+
+To check the shapes available in your tenancy:
+
+```bash
+
+oci ce node-pool-options get --node-pool-options-id all
+
+```
+
+## 7.2 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+
+In Kubernetes, pods need unique and routable IP addresses to communicate:
+
+  - With each other,
+  - With the cluster control plane,
+  - With pods in other clusters,
+  - With services like storage,
+  - And, in some cases, with the internet.
+
+This communication is enabled by the Container Network Interface (CNI).
+
+### What is CNI?
+
+  - CNI (Container Network Interface) is a specification and set of libraries for configuring networks in Linux containers.
+  - It allows different plugins to be used to assign IPs and configure network connections in pods.
+
+### Role of CNI Plugins in Kubernetes
+
+  - Configure network interfaces for pods.
+  - Assign IP addresses and maintain active connections.
+  - Each network type uses a specific CNI plugin:
+     - VCN-native pod networking → OCI VCN-native CNI plugin
+     - Overlay network (e.g., Flannel) → Flannel CNI plugin
+
+Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
+
+### CNI Plugin Version Management
+
+  - When creating the cluster, it uses the latest plugin version.
+  - You can:
+     - Let Oracle manage updates automatically, or
+     - Opt for manual updates, taking responsibility for keeping the version aligned with cluster needs.
+
+### Flannel CNI Plugin
+
+  - Provides a private overlay network for pods.
+  - Does not use IPs from the VCN CIDR, allowing better address utilization.
+  - Ensures pods communicate within the cluster with isolation and security.
+  - Compatibility:
+     - Works with managed node pools
+     - Does not work with virtual node pools
+
+### How Flannel Works in Practice
+
+  - When creating a cluster with Flannel:
+     - You specify CIDR block for Kubernetes services.
+     - Also specify CIDR block for pods.
+  - Important restrictions:
+     - The pod CIDR cannot overlap the API endpoint, worker nodes, or load balancers CIDR.
+     - Each worker node receives a /25 CIDR block (128 addresses).
+         - 1 IP is reserved → 127 IPs available for pods per node.
+         - This is sufficient, since the pod limit per node is 110.
+
+### Cluster Pod CIDR Block
+
+  - Defines the total address space available for pods in the cluster.
+  - Configured as:
+     - Automatic in quick create, or
+     - Explicit in custom create.
+   - Cannot be changed after cluster creation.
+   - Default value: /16 CIDR block. 
+     - Supports up to 512 nodes in the cluster.
+   - For more than 512 nodes → use custom create with larger CIDR.
+
+## 7.3 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+
+### OCI VCN-native Pod Networking CNI Plugin
+
+The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is used to optimize network connectivity for pods in Kubernetes clusters. It allows pods to use unique private IP addresses directly from VCN subnets, facilitating communication between pods, services, and OCI resources.
+
+### Subnet Structure
+
+#### Dual Subnet Configuration
+
+  - Worker nodes are connected to two different subnets in the node pool configuration.
+  - Creates a more flexible networking environment.
+
+#### Worker Node Subnet
+
+  - Facilitates communication between control plane processes (kube-apiserver, kube-controller-manager, kube-scheduler) and worker node processes (kubelet, kube-proxy).
+  - Can be public or private.
+
+#### Pod Subnet
+
+  - Enables pod-to-pod communication and direct access to pods via private pod IPs.
+  - Must be a regional subnet.
+  - Allows communication with OCI services (via Service Gateway) and with the internet (via NAT Gateway).
+
+### Functioning
+
+  - Each worker node has a primary VNIC with a main IP address.
+  - Can have secondary VNICs, each with multiple secondary IPs.
+  - Pods use secondary IPs assigned from a VNIC.
+  - Each VNIC supports up to 31 secondary IPs, which directly impacts the number of pods per node.
+
+### Important Considerations
+
+  - Supported in virtual and managed node pools.
+  - Requires Kubernetes 1.22 or higher.
+  - OKE images released before June 2022 should not be used.
+  - Compatible with service meshes like OCI Service Mesh, Istio and Linkerd (currently supported in Oracle Linux 7, OL8 support is planned).
+  - Worker nodes need to be on Kubernetes 1.26+ for service mesh.
+
+### Security
+
+  - It's necessary to configure specific security rules for pod and worker node subnets.
+  - Ingress and egress rules should be defined according to OCI official documentation.
+
+### Plugin Updates
+
+  - The plugin receives periodic updates.
+  - Updates can be:
+      - Automatic (default, done by Oracle).
+      - Manual (administrator chooses the version).
+  - Updates are only applied after worker node restarts.
+  - To check for pending updates:
+   ```bash
+     kubectl logs -n kube-system daemonset/vcn-ip-native-cni
+   ```
+
+## 7.4 Managing Worker Node Capacity Types
 
 In Container Engine for Kubernetes (OKE), the capacity type chosen for worker nodes directly impacts workload availability and execution costs. There are three main options:
 
@@ -1905,15 +1903,15 @@ The choice of worker node capacity type in OKE is strategic for balancing cost a
 - Reserved → capacity guarantee.
 - Preemptible → economy for fault-tolerant workloads.
 
-## 7.2 Using Custom Cloud-init Startup Scripts to Configure Managed Nodes
+## 7.5 Using Custom Cloud-init Startup Scripts to Configure Managed Nodes
 
-### 📌 Overview
+### Overview
 
 Cloud-init is the industry standard for cloud instance initialization, widely supported by providers like Oracle Cloud Infrastructure (OCI). It allows automated system provisioning in both private cloud environments and bare metal installations.
 
 In the context of Container Engine for Kubernetes (OKE), cloud-init is essential for configuring compute instances hosting managed nodes. Each instance receives a default startup script, executed at first boot, containing critical logic provided by OKE to ensure seamless integration with the Kubernetes environment.
 
-### ✏️ Startup Script Customization
+### Startup Script Customization
 
 You can customize the default script by adding your own logic before or after the logic provided by OKE. This customization allows:
 
@@ -1922,9 +1920,9 @@ You can customize the default script by adding your own logic before or after th
 - Configuring corporate or custom proxies.
 - Installing mandatory antivirus and other security tools.
 
-⚠️ Important: Do not modify the default OKE logic, only add your complementary logic.
+Important: Do not modify the default OKE logic, only add your complementary logic.
 
-### 🧰 Customization Methods
+### Customization Methods
 
 You can apply custom scripts when:
 
@@ -1937,7 +1935,7 @@ And you can do this via:
 - CLI
 - API
 
-### 🔐 Example: Configuring SELinux with Cloud-init
+### Example: Configuring SELinux with Cloud-init
 
 SELinux is a robust security layer for Linux, allowing definition of resource access rules. It can operate in:
 
@@ -1946,7 +1944,7 @@ SELinux is a robust security layer for Linux, allowing definition of resource ac
 
 By default, managed nodes use permissive mode. To activate enforcing mode, you can include specific lines below the default script in cloud-init, ensuring SELinux applies the defined security rules.
 
-### ✅ Benefits
+### Benefits
 
 - Enhanced security with SELinux and antivirus
 - Network control via proxies and reserved IPs
@@ -1955,11 +1953,11 @@ By default, managed nodes use permissive mode. To activate enforcing mode, you c
 
 ## 7.3 Overview of Kubernetes Metrics Server
 
-### 🧠 What is Metrics Server?
+### What is Metrics Server?
 
 Kubernetes Metrics Server is the component responsible for aggregating resource usage data (CPU, memory) from each worker node through kubelet. This data is exposed via the Kubernetes Metrics API, allowing other cluster components to make decisions based on real-time metrics.
 
-### 🔗 Integration with Autoscaling Add-ons
+### Integration with Autoscaling Add-ons
 
 Metrics Server is essential for the operation of automatic scaling mechanisms:
 
@@ -1969,28 +1967,28 @@ Dynamically adjusts the number of pods in a deployment based on resource usage, 
 - Vertical Pod Autoscaler (VPA)
 Optimizes CPU/memory request and limit values of containers, based on collected metrics, improving resource allocation.
 
-### ⚙️ Main Characteristics
+### Main Characteristics
 
 - Versatility: Compatible with managed node pools and virtual node pools, offering flexibility in cluster architecture.
 - Focus on autoscaling:
    - Specifically designed for automatic scaling.
    - Not recommended as primary source for monitoring solutions or metric export to external tools.
 
-### ✅ Conclusion
+### Conclusion
 
 Metrics Server is a critical component for modern Kubernetes environments, especially in Oracle Cloud Infrastructure (OCI) clusters where scalability and efficient resource usage are essential. While it doesn't replace observability tools like Prometheus, it's indispensable for enabling HPA and VPA with reliable data.
 
 ## 7.4 Horizontal Pod Autoscaler in Kubernetes
 
-### 📌 Overview
+### Overview
 
 Horizontal Pod Autoscaler (HPA) is a powerful Kubernetes tool that allows automatically scaling the number of pods in a cluster based on resource usage metrics. It's essential to ensure applications dynamically adjust to demand, maintaining performance and efficiency.
 
-### 📊 Metrics Source
+### Metrics Source
 
 To function properly, HPA depends on a metrics source, such as Kubernetes Metrics Server, which collects CPU, memory, and other resource usage data directly from worker nodes.
 
-### ⚙️ Resources and Functionality
+### Resources and Functionality
 
 - Dynamic scalability of:
    - Deployments
@@ -2006,7 +2004,7 @@ To function properly, HPA depends on a metrics source, such as Kubernetes Metric
 - Target configuration:
    - You can define target resource usage percentages to guide scaling behavior.
 
-### 🧩 Flexibility
+### Flexibility
 
 - Compatible with:
    - Managed node pools
@@ -2016,22 +2014,22 @@ To function properly, HPA depends on a metrics source, such as Kubernetes Metric
    - Updating manifest files directly
    - Without depending on HPA
 
-### ⚠️ Considerations
+### Considerations
 
 - HPA is focused on scalability automation but doesn't replace monitoring tools.
 - For complete observability, using solutions like Prometheus and Grafana together is recommended.
 
-### ✅ Conclusion
+### Conclusion
 
 Horizontal Pod Autoscaler is a versatile and efficient solution for intelligently and automatically scaling Kubernetes applications. It integrates perfectly with Container Engine for Kubernetes (OKE), offering refined control over resource usage and application resilience.
 
 ## 7.5 Vertical Pod Autoscaler in Kubernetes
 
-### 📌 Overview
+### Overview
 
 Vertical Pod Autoscaler automates the adjustment of CPU and memory requests and limits for containers in pods of a Deployment, StatefulSet, or ReplicaSet. Its goal is to ensure each pod has exactly the amount of resources needed, no more, no less.
 
-### 🔍 Main Components
+### Main Components
 
 - Recommender\
 Monitors current and historical resource consumption, generating recommended CPU and memory request values.
@@ -2042,14 +2040,14 @@ Identifies pods whose resources are misaligned with recommendations, deletes the
 - Admission\
 Plugin Intercepts new pod creation by controllers and automatically inserts correct request values before they are scheduled.
 
-### ⚙️ How It Works
+### How It Works
 
 - Analyzes actual CPU and memory usage of containers.
 - Scale down: reduces requests of pods requesting excessive resources.
 - Scale up: increases requests of under-provisioned pods.
 - Maintains defined ratio between requests and limits, respecting initial container configurations.
 
-### 🛠️ Configuration
+### Configuration
 
 To enable VPA, you need:
 
@@ -2059,7 +2057,7 @@ To enable VPA, you need:
    - Update policies (when and how to apply recommendations).
 3. Adjust optional parameters, like operation mode (Off, Auto, Initial) and update intervals.
 
-### 🎯 Benefits
+### Benefits
 
 - Resource optimization: avoids under or over-provisioning.
 - Cost efficiency: reduces need for node over-provisioning.
@@ -2068,11 +2066,11 @@ To enable VPA, you need:
 
 ## 7.6 Updating Cluster to Newer Kubernetes Versions
 
-### 🧠 Overview
+### Overview
 
 When creating a cluster in Container Engine for Kubernetes (OKE), you choose the Kubernetes version for both control plane nodes and worker nodes. Each node pool can operate on its own version, and within the same pool nodes can also have different versions, respecting compatibility rules.
 
-### 🔢 Versioning Format
+### Versioning Format
 
 Kubernetes adopts the x.y.z version format:
 
@@ -2082,7 +2080,7 @@ Kubernetes adopts the x.y.z version format:
 
 Example: 1.27.2 indicates major 1, minor 27, and patch 2.
 
-### ⚖️ Version Skew Policy
+### Version Skew Policy
 
 Kubernetes allows worker nodes to be behind the control plane, as long as they don't exceed the maximum difference limit:
 
@@ -2091,13 +2089,13 @@ Kubernetes allows worker nodes to be behind the control plane, as long as they d
 
 If the difference is greater or if the worker node is on a version higher than the control plane, communication becomes incompatible.
 
-### 🔄 Updating Control Plane Nodes
+### Updating Control Plane Nodes
 
 1. Initiate the upgrade process through OKE, selecting the new Kubernetes version.
 2. The service applies the update in an orchestrated and automatic manner across all control plane nodes.
 3. Thanks to high availability, there's no noticeable downtime in applications during the upgrade.
 
-### 🛠️ Updating Worker Nodes
+### Updating Worker Nodes
 
 After control plane success, you can:
 
@@ -2105,7 +2103,7 @@ After control plane success, you can:
 - Update existing pools, as long as the version still follows the skew policy.
 - Maintain legacy pools until they reach compatibility, without impacting the cluster.
 
-### ✅ Summary and Best Practices
+### Summary and Best Practices
 
 - Plan upgrades respecting the skew policy to avoid incompatibilities.
 - Always prioritize control plane upgrade before worker nodes.
@@ -2114,15 +2112,15 @@ After control plane success, you can:
 
 ## 7.7 Configuring DNS Server for Kubernetes Clusters
 
-### 🌐 Overview
+### Overview
 
 Every Kubernetes cluster includes a built-in DNS server for name resolution. Until version 1.14, the default was kube-dns; from 1.14 onwards, CoreDNS becomes the default DNS in clusters created by Container Engine for Kubernetes (OKE). In basic clusters, CoreDNS customizations may be removed during internal updates, while in enhanced clusters they persist.
 
-### ⚙️ CoreDNS in Cluster
+### CoreDNS in Cluster
 
 CoreDNS runs as a Deployment with replicas (default 3), in the kube-system namespace. It depends on a Service to expose DNS queries to the cluster, access to the API Server, and a ConfigMap containing the Corefile, which defines the DNS server behavior.
 
-### 📝 Customizing CoreDNS
+### Customizing CoreDNS
 
 1. Create a YAML file with a ConfigMap:
    - apiVersion: v1
@@ -2142,7 +2140,7 @@ example.com.server: |
   }
 ```
 
-### 🚀 Applying and Validating
+### Applying and Validating
 
 - Apply the ConfigMap:
 
@@ -2169,7 +2167,7 @@ kubectl delete pod -n kube-system -l k8s-app=kube-dns
 
 ```
 
-### 🌍 External DNS
+### External DNS
 
 External DNS is an add-on that automates the creation and updating of DNS records in external providers (e.g., OCI DNS). It is not a DNS server, but a configuration tool. To expose services, simply add the annotation:
 
@@ -2180,8 +2178,6 @@ metadata:
     external-dns.alpha.kubernetes.io/hostname: meuapp.exemplo.com
 
 ```
-
-
 
 # 8. Security in Container Engine for Kubernetes
 
@@ -2266,23 +2262,23 @@ kubectl config use-context ci-context
 
 ## 8.2 Applying the Use of Signed Images from OCIR
 
-### 📌 Overview
+### Overview
 
 Ensuring the integrity and authenticity of container images is essential in production environments. In Oracle Container Engine for Kubernetes (OKE), you can enforce the use of signed images from Oracle Cloud Infrastructure Registry (OCIR), strengthening application lifecycle security.
 
-### 🗝️ Image Signatures in OCIR
+### Image Signatures in OCIR
 
 - An image in OCIR can have multiple signatures, each linked to a different encryption master key.
 - This multi-key association adds extra layers of security to the verification process.
 
-### ⚙️ Image Verification Policies
+### Image Verification Policies
 
 - Administrators can define up to five encryption master keys in a cluster image verification policy.
 - If no key is specified:
    - Any signed image can be pulled, regardless of the key used.
    - Unsigned images can also be pulled, compromising security.
 
-### 🖇️ Image Identification in OCIR
+### Image Identification in OCIR
 
 Each image is uniquely identified by:
 
@@ -2296,7 +2292,7 @@ The digest ensures accuracy and integrity in image retrieval.
    - The image's full path.
    - The corresponding digest.
 
-### 🔐 Using Digest in Manifests
+### Using Digest in Manifests
 
 - When enabling image verification policy, all image references in pods and manifests must use the digest, not just tags.
 - This change requires modification of existing manifests.
@@ -2309,7 +2305,7 @@ oracle.image-policy.k8s.io/break-glass: "true"
 
 ```
 
-### 🛡️ Required Permissions
+### Required Permissions
 
 To reinforce security, specific permissions need to be granted:
 
@@ -2331,7 +2327,7 @@ To reinforce security, specific permissions need to be granted:
 
     ```
 
-### ✅ Conclusion
+### Conclusion
 
 Image security in OKE is an essential pillar for protecting containerized applications. The signed image enforcement process ensures:
 
@@ -2341,27 +2337,27 @@ Image security in OKE is an essential pillar for protecting containerized applic
 
 ## 8.3 Encrypting Data at Rest and in Transit with Block Volume Service
 
-### 📌 Overview
+### Overview
 
 Oracle Cloud Infrastructure (OCI) Block Volume Service ensures that all block volumes and their backups are encrypted at rest using AES 256-bit. By default, encryption is done with Oracle-managed keys, but you can choose to use your own keys created and managed in OCI Vault.
 
 Additionally, the service also offers in-transit encryption for connections between instances and block volumes, increasing data security during transmission.
 
-### 🔑 Data at Rest Encryption
+### Data at Rest Encryption
 
 - Default: Oracle-managed keys.
 - Optional: User-managed keys via OCI Vault.
 - If a key is disassociated, the volume returns to using Oracle's default key.
 - etcd and Kubernetes secrets are also automatically encrypted at rest.
 
-### 🔄 Data in Transit Encryption
+### Data in Transit Encryption
 
 - Paravirtualized attachments (VMs) → support in-transit encryption.
 - iSCSI attachments (bare metal) → some shapes support in-transit encryption.
 - Controlled by the isPVEncryptionInTransitEnabled property in each node pool.
 - Can be configured via Console, CLI, or API.
 
-### ⚙️ Configuration in Kubernetes (PVCs and StorageClasses)
+### Configuration in Kubernetes (PVCs and StorageClasses)
 
 When creating Persistent Volume Claims (PVCs) with Block Volume Service, you can define:
 
@@ -2376,7 +2372,7 @@ When creating Persistent Volume Claims (PVCs) with Block Volume Service, you can
 3. In-transit encryption (isPVEncryptionInTransitEnabled)
    - Enables or disables in-transit encryption per node pool.
 
-### 📊 Interactions Between Configurations
+### Interactions Between Configurations
 
 isPVEncryptionInTransitEnabled | attachment-type | kms-key-id defined | Result
 -- | -- | -- | --
@@ -2388,7 +2384,7 @@ false | paravirtualized | not defined | Encryption only at rest with Oracle key
 false | iSCSI | user-managed key | Encryption only at rest with user key
 false | iSCSI | not defined | Encryption only at rest with Oracle key
 
-### 🛠️ Provisioning Example
+### Provisioning Example
 
 1. Create a StorageClass with:
    - provisioner: blockvolume.csi.oraclecloud.com
@@ -2399,7 +2395,7 @@ false | iSCSI | not defined | Encryption only at rest with Oracle key
 
 3. Configure node pool with isPVEncryptionInTransitEnabled=true via Console, CLI, or API.
 
-### ✅ Conclusion
+### Conclusion
 
 - Encryption at rest is always applied (Oracle or user-managed keys).
 - In-transit encryption depends on attachment type and node pool configuration.
@@ -2407,11 +2403,11 @@ false | iSCSI | not defined | Encryption only at rest with Oracle key
 
 ## 8.4 Encrypting Data at Rest and in Transit with File Storage Service
 
-### 📌 Overview
+### Overview
 
 Oracle Cloud Infrastructure (OCI) File Storage Service (FSS) provides a fully managed, highly available, and scalable file system. Security is one of the service's pillars, ensuring data is protected both at rest and in transit.
 
-### 🛡️ Data at Rest Encryption
+### Data at Rest Encryption
 
 - Default encryption: All file systems and snapshots are encrypted at rest using AES-256.
 - Oracle-managed keys: By default, Oracle manages encryption keys.
@@ -2419,7 +2415,7 @@ Oracle Cloud Infrastructure (OCI) File Storage Service (FSS) provides a fully ma
 - Key rotation: If you use CMKs, you can define periodic rotation policies to reinforce security.
 - Snapshots: Automatically inherit encryption policy from the source file system.
 
-### 🔄 Data in Transit Encryption
+### Data in Transit Encryption
 
 - Access to File Storage Service is done via NFS v3.
 - In-transit encryption is guaranteed through TLS (Transport Layer Security) when configured with Kerberos.
@@ -2430,7 +2426,7 @@ Oracle Cloud Infrastructure (OCI) File Storage Service (FSS) provides a fully ma
    - VCN Security Lists or Network Security Groups (NSGs).
    - Export Options to limit access by IP, UNIX user, and specific permissions.
 
-### ⚙️ Security Layers in File Storage Service
+### Security Layers in File Storage Service
 
 FSS applies multiple security layers, each reinforcing data protection:
 
@@ -2440,7 +2436,7 @@ FSS applies multiple security layers, each reinforcing data protection:
 4. NFS v3 UNIX Security – read/write permissions based on UNIX users and groups.
 5. NFS v3 Kerberos Security – authentication and traffic encryption at protocol level.
 
-### ✅ Best Practices
+### Best Practices
 
 - Always enable encryption at rest (already default).
 - Use CMKs in OCI Vault for critical workloads or regulatory compliance requirements.
@@ -2448,7 +2444,7 @@ FSS applies multiple security layers, each reinforcing data protection:
 - Restrict network access to mount target only to authorized IPs and subnets.
 - Apply export options to limit privileges and reinforce isolation.
 
-### 📊 Summary
+### Summary
 
 Scenario | Data at Rest | Data in Transit | Recommendation
 -- | -- | -- | --
@@ -2456,7 +2452,7 @@ Default (Oracle-managed keys) | AES-256 with Oracle keys | NFS without encryptio
 Customer-managed keys (Vault) | AES-256 with CMKs | NFS without encryption | Greater key control
 Kerberos enabled | AES-256 (Oracle or CMKs) | NFS with krb5/krb5i/krb5p | Best practice for production
 
-### 🚀 Conclusion
+### Conclusion
 
 File Storage Service in OCI ensures data security at multiple levels. With encryption at rest enabled by default and the possibility to activate in-transit encryption via Kerberos, you can adapt the solution to your organization's compliance and security needs.
 
