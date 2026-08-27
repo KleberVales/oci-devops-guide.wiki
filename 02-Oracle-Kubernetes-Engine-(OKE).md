@@ -104,36 +104,6 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
   - Container Runtime (CRI-O or containerd).
 - Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
-## 1.3 Basic and Advanced Kubernetes Cluster
-
-When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
-
-### Basic Cluster
-
-- Supports all essential Kubernetes and OKE functionalities.
-- Includes a Service Level Objective (SLO), meaning Oracle guarantees a minimum level of availability, but there is no financial SLA (no compensation in case of failure).
-- Does not support:
-  - Virtual Node Pools.
-  - Granular configuration and advanced management of cluster add-ons.
-  - Workload Identity for advanced security.
-  - Scalability for larger numbers of worker nodes.
-  - Financial SLA for the Kubernetes API Server.
-
-### Enhanced Cluster
-
-- Supports all Basic Cluster functionalities and adds advanced features:
-  - Virtual Nodes: simplify infrastructure management, eliminating the need to manually manage worker nodes.
-  - Managed Cluster Add-ons: granular control over add-ons (CoreDNS, kube-proxy, Kubernetes Dashboard, etc.), version selection, enable/disable, and automatic updates.
-  - Increased scalability: allows a larger number of worker nodes in the same cluster, reducing operational overhead and improving resource utilization.
-  - Workload Identity: integration with OCI IAM policies so applications in pods can directly access OCI resources with specific permissions.
-  - Security monitoring: OCI Audit records all API calls made by Kubernetes workloads.
-  - Financial SLA: guarantees availability and uptime of the Kubernetes API Server, with compensation in case of failures.
-
-### Important points when creating clusters
-- Via Console: by default, a new cluster is created as Enhanced, unless explicitly configured as Basic.
-- Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
-- It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
-
 ## 1.4 Kubernetes Serverless with Virtual Nodes
 
 OKE (Oracle Kubernetes Engine) offers the possibility to run Kubernetes in serverless mode through Virtual Nodes. This functionality eliminates the need to manually manage node infrastructure, allowing teams to focus exclusively on applications.
@@ -238,6 +208,165 @@ To check the shapes available in your tenancy:
 oci ce node-pool-options get --node-pool-options-id all
 
 ```
+
+
+
+## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+
+In Kubernetes, pods need unique and routable IP addresses to communicate:
+
+  - With each other,
+  - With the cluster control plane,
+  - With pods in other clusters,
+  - With services like storage,
+  - And, in some cases, with the internet.
+
+This communication is enabled by the Container Network Interface (CNI).
+
+### 1. What is CNI?
+
+  - CNI (Container Network Interface) is a specification and set of libraries for configuring networks in Linux containers.
+  - It allows different plugins to be used to assign IPs and configure network connections in pods.
+
+### 2. Role of CNI Plugins in Kubernetes
+
+  - Configure network interfaces for pods.
+  - Assign IP addresses and maintain active connections.
+  - Each network type uses a specific CNI plugin:
+     - VCN-native pod networking → OCI VCN-native CNI plugin
+     - Overlay network (e.g., Flannel) → Flannel CNI plugin
+
+⚠️ Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
+
+### 3. CNI Plugin Version Management
+
+  - When creating the cluster, it uses the latest plugin version.
+  - You can:
+     - Let Oracle manage updates automatically, or
+     - Opt for manual updates, taking responsibility for keeping the version aligned with cluster needs.
+
+### 4. Flannel CNI Plugin
+
+  - Provides a private overlay network for pods.
+  - Does not use IPs from the VCN CIDR, allowing better address utilization.
+  - Ensures pods communicate within the cluster with isolation and security.
+  - Compatibility:
+     - Works with managed node pools
+     - ❌ Does not work with virtual node pools
+
+### 5. How Flannel Works in Practice
+
+  - When creating a cluster with Flannel:
+     - You specify CIDR block for Kubernetes services.
+     - Also specify CIDR block for pods.
+  - Important restrictions:
+     - The pod CIDR cannot overlap the API endpoint, worker nodes, or load balancers CIDR.
+     - Each worker node receives a /25 CIDR block (128 addresses).
+         - 1 IP is reserved → 127 IPs available for pods per node.
+         - This is sufficient, since the pod limit per node is 110.
+
+### 6. Cluster Pod CIDR Block
+
+  - Defines the total address space available for pods in the cluster.
+  - Configured as:
+     - Automatic in quick create, or
+     - Explicit in custom create.
+   - Cannot be changed after cluster creation.
+   - Default value: /16 CIDR block. 
+     - Supports up to 512 nodes in the cluster.
+   - For more than 512 nodes → use custom create with larger CIDR.
+
+## 1.11 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+
+### OCI VCN-native Pod Networking CNI Plugin
+
+The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is used to optimize network connectivity for pods in Kubernetes clusters. It allows pods to use unique private IP addresses directly from VCN subnets, facilitating communication between pods, services, and OCI resources.
+
+### Subnet Structure
+
+#### 1. Dual Subnet Configuration
+
+  - Worker nodes are connected to two different subnets in the node pool configuration.
+  - Creates a more flexible networking environment.
+
+#### 2. Worker Node Subnet
+
+  - Facilitates communication between control plane processes (kube-apiserver, kube-controller-manager, kube-scheduler) and worker node processes (kubelet, kube-proxy).
+  - Can be public or private.
+
+#### 3. Pod Subnet
+
+  - Enables pod-to-pod communication and direct access to pods via private pod IPs.
+  - Must be a regional subnet.
+  - Allows communication with OCI services (via Service Gateway) and with the internet (via NAT Gateway).
+
+### Functioning
+
+  - Each worker node has a primary VNIC with a main IP address.
+  - Can have secondary VNICs, each with multiple secondary IPs.
+  - Pods use secondary IPs assigned from a VNIC.
+  - Each VNIC supports up to 31 secondary IPs, which directly impacts the number of pods per node.
+
+### Important Considerations
+
+  - Supported in virtual and managed node pools.
+  - Requires Kubernetes 1.22 or higher.
+  - OKE images released before June 2022 should not be used.
+  - Compatible with service meshes like OCI Service Mesh, Istio and Linkerd (currently supported in Oracle Linux 7, OL8 support is planned).
+  - Worker nodes need to be on Kubernetes 1.26+ for service mesh.
+
+### Security
+
+  - It's necessary to configure specific security rules for pod and worker node subnets.
+  - Ingress and egress rules should be defined according to OCI official documentation.
+
+### Plugin Updates
+
+  - The plugin receives periodic updates.
+  - Updates can be:
+      - Automatic (default, done by Oracle).
+      - Manual (administrator chooses the version).
+  - Updates are only applied after worker node restarts.
+  - To check for pending updates:
+   ```bash
+     kubectl logs -n kube-system daemonset/vcn-ip-native-cni
+   ```
+
+
+
+
+
+# 2. Setting up OKE Cluster access 
+
+## 2.1 Basic and Advanced Kubernetes Cluster
+
+When creating a cluster in Oracle Container Engine for Kubernetes (OKE), you must choose between two cluster types: Basic Cluster or Enhanced Cluster. Each offers different levels of functionality, support, and guarantees.
+
+### Basic Cluster
+
+- Supports all essential Kubernetes and OKE functionalities.
+- Includes a Service Level Objective (SLO), meaning Oracle guarantees a minimum level of availability, but there is no financial SLA (no compensation in case of failure).
+- Does not support:
+  - Virtual Node Pools.
+  - Granular configuration and advanced management of cluster add-ons.
+  - Workload Identity for advanced security.
+  - Scalability for larger numbers of worker nodes.
+  - Financial SLA for the Kubernetes API Server.
+
+### Enhanced Cluster
+
+- Supports all Basic Cluster functionalities and adds advanced features:
+  - Virtual Nodes: simplify infrastructure management, eliminating the need to manually manage worker nodes.
+  - Managed Cluster Add-ons: granular control over add-ons (CoreDNS, kube-proxy, Kubernetes Dashboard, etc.), version selection, enable/disable, and automatic updates.
+  - Increased scalability: allows a larger number of worker nodes in the same cluster, reducing operational overhead and improving resource utilization.
+  - Workload Identity: integration with OCI IAM policies so applications in pods can directly access OCI resources with specific permissions.
+  - Security monitoring: OCI Audit records all API calls made by Kubernetes workloads.
+  - Financial SLA: guarantees availability and uptime of the Kubernetes API Server, with compensation in case of failures.
+
+### Important points when creating clusters
+- Via Console: by default, a new cluster is created as Enhanced, unless explicitly configured as Basic.
+- Via CLI or API: by default, new clusters are Basic, unless you specify Enhanced.
+- It's possible to upgrade a Basic Cluster to Enhanced, but downgrading from Enhanced to Basic is not possible.
 
 ## 1.6 Prerequisites for Creating an OKE Cluster
 
@@ -498,133 +627,6 @@ The main components include:
      - Load balancers
      - Bastion (when applicable)
   - Rules can be summed if configured in NSG + Security Lists.
-
-## 1.10 Understanding Network Connectivity for Pods in Worker Nodes – Part I
-
-In Kubernetes, pods need unique and routable IP addresses to communicate:
-
-  - With each other,
-  - With the cluster control plane,
-  - With pods in other clusters,
-  - With services like storage,
-  - And, in some cases, with the internet.
-
-This communication is enabled by the Container Network Interface (CNI).
-
-### 1. What is CNI?
-
-  - CNI (Container Network Interface) is a specification and set of libraries for configuring networks in Linux containers.
-  - It allows different plugins to be used to assign IPs and configure network connections in pods.
-
-### 2. Role of CNI Plugins in Kubernetes
-
-  - Configure network interfaces for pods.
-  - Assign IP addresses and maintain active connections.
-  - Each network type uses a specific CNI plugin:
-     - VCN-native pod networking → OCI VCN-native CNI plugin
-     - Overlay network (e.g., Flannel) → Flannel CNI plugin
-
-⚠️ Important: a cluster (or node pool within it) must use a single type of CNI plugin, and this choice cannot be changed after cluster creation.
-
-### 3. CNI Plugin Version Management
-
-  - When creating the cluster, it uses the latest plugin version.
-  - You can:
-     - Let Oracle manage updates automatically, or
-     - Opt for manual updates, taking responsibility for keeping the version aligned with cluster needs.
-
-### 4. Flannel CNI Plugin
-
-  - Provides a private overlay network for pods.
-  - Does not use IPs from the VCN CIDR, allowing better address utilization.
-  - Ensures pods communicate within the cluster with isolation and security.
-  - Compatibility:
-     - Works with managed node pools
-     - ❌ Does not work with virtual node pools
-
-### 5. How Flannel Works in Practice
-
-  - When creating a cluster with Flannel:
-     - You specify CIDR block for Kubernetes services.
-     - Also specify CIDR block for pods.
-  - Important restrictions:
-     - The pod CIDR cannot overlap the API endpoint, worker nodes, or load balancers CIDR.
-     - Each worker node receives a /25 CIDR block (128 addresses).
-         - 1 IP is reserved → 127 IPs available for pods per node.
-         - This is sufficient, since the pod limit per node is 110.
-
-### 6. Cluster Pod CIDR Block
-
-  - Defines the total address space available for pods in the cluster.
-  - Configured as:
-     - Automatic in quick create, or
-     - Explicit in custom create.
-   - Cannot be changed after cluster creation.
-   - Default value: /16 CIDR block. 
-     - Supports up to 512 nodes in the cluster.
-   - For more than 512 nodes → use custom create with larger CIDR.
-
-## 1.11 Understanding Network Connectivity for Pods in Worker Nodes – Part II
-
-### OCI VCN-native Pod Networking CNI Plugin
-
-The OCI VCN-native pod networking CNI plugin from Oracle Cloud Infrastructure is used to optimize network connectivity for pods in Kubernetes clusters. It allows pods to use unique private IP addresses directly from VCN subnets, facilitating communication between pods, services, and OCI resources.
-
-### Subnet Structure
-
-#### 1. Dual Subnet Configuration
-
-  - Worker nodes are connected to two different subnets in the node pool configuration.
-  - Creates a more flexible networking environment.
-
-#### 2. Worker Node Subnet
-
-  - Facilitates communication between control plane processes (kube-apiserver, kube-controller-manager, kube-scheduler) and worker node processes (kubelet, kube-proxy).
-  - Can be public or private.
-
-#### 3. Pod Subnet
-
-  - Enables pod-to-pod communication and direct access to pods via private pod IPs.
-  - Must be a regional subnet.
-  - Allows communication with OCI services (via Service Gateway) and with the internet (via NAT Gateway).
-
-### Functioning
-
-  - Each worker node has a primary VNIC with a main IP address.
-  - Can have secondary VNICs, each with multiple secondary IPs.
-  - Pods use secondary IPs assigned from a VNIC.
-  - Each VNIC supports up to 31 secondary IPs, which directly impacts the number of pods per node.
-
-### Important Considerations
-
-  - Supported in virtual and managed node pools.
-  - Requires Kubernetes 1.22 or higher.
-  - OKE images released before June 2022 should not be used.
-  - Compatible with service meshes like OCI Service Mesh, Istio and Linkerd (currently supported in Oracle Linux 7, OL8 support is planned).
-  - Worker nodes need to be on Kubernetes 1.26+ for service mesh.
-
-### Security
-
-  - It's necessary to configure specific security rules for pod and worker node subnets.
-  - Ingress and egress rules should be defined according to OCI official documentation.
-
-### Plugin Updates
-
-  - The plugin receives periodic updates.
-  - Updates can be:
-      - Automatic (default, done by Oracle).
-      - Manual (administrator chooses the version).
-  - Updates are only applied after worker node restarts.
-  - To check for pending updates:
-   ```bash
-     kubectl logs -n kube-system daemonset/vcn-ip-native-cni
-   ```
-
-
-
-
-
-# 2. Setting up OKE Cluster access 
 
 ## 2.1 Accessing a Cluster Using Kubectl
 
