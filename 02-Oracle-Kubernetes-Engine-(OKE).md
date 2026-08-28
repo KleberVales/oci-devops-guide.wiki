@@ -91,6 +91,8 @@ It is built on Kubernetes - an open source system that facilitates the deploymen
 
 ## 1.2 Managed Nodes (for comparison).
 
+"Managed Nodes" in OKE (Oracle Container Engine for Kubernetes) are the type of node that offers a balance between control and practicality. In short, they are virtual or bare metal machines that run in your tenancy, where you have shared responsibility for management, but with much more flexibility for customization.
+
 how Managed Nodes work:
 
 - They are compute instances (VMs or bare metal) within the user's tenancy.
