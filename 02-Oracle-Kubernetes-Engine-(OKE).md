@@ -6,10 +6,9 @@
 
 # 2. Setting up OKE Cluster access 
 
-## 2.1 Accessing a Cluster Using Kubectl
-## 2.2 Connecting to Managed Nodes Using SSH
-## 2.3 Configuring a Bastion for Cluster Access – Part I
-## 2.4 Configuring a Bastion for Cluster Access – Part II
+## 2.1 What is cluster in OKE
+## 2.2 Create a OKE Cluster
+## 2.3 Cluster access
 
 # 3. Working with Virtual Nodes in OKE 
 
