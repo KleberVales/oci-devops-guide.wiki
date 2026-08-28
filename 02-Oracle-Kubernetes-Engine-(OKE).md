@@ -15,6 +15,7 @@
 ## 3.1 Comparing Virtual Nodes with Managed Nodes
 ## 3.2 Prerequisites for Configuring Cluster with Virtual Nodes
 ## 3.3 Management of Virtual Nodes and Pools and Resource Allocation
+## 3.4 Kubernetes Serverless with Virtual Nodes
 
 # 4. Working with Self‐Managed Nodes 
 
