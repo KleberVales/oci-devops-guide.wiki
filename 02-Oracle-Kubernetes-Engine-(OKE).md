@@ -91,7 +91,7 @@ It is built on Kubernetes - an open source system that facilitates the deploymen
 
 ## 1.2 Managed Nodes (for comparison).
 
-Before understanding Virtual Nodes, it's important to remember how Managed Nodes work:
+how Managed Nodes work:
 
 - They are compute instances (VMs or bare metal) within the user's tenancy.
 - Require the team to configure, update, and manage Kubernetes on the nodes.
