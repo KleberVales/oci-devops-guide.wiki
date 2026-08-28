@@ -769,6 +769,18 @@ Steps:
 
 # 3. Working with Virtual Nodes in OKE 
 
+## 3.1 What is virtual nodes?
+
+Virtual Nodes in Oracle Container Engine for Kubernetes (OKE) are the serverless option for running your containers, where Oracle completely eliminates the overhead of managing worker node infrastructure.
+
+**What makes Virtual Nodes special?**
+
+- Infrastructure without operational costs: With Virtual Nodes, you don't need to worry about provisioning, scaling, patching, or upgrading nodes. Oracle manages the entire infrastructure layer for you. This is analogous to services like AWS Fargate.
+
+- Granular elasticity at the Pod level: Unlike Managed Nodes, where you scale entire machines, in Virtual Nodes, scaling is done per Pod. Resource allocation (CPU and memory) is defined directly in the Pod manifest, and you only pay for the exact resources each Pod consumes. Elasticity is automatic, with each node supporting up to 1000 Pods.
+
+- Pay-per-Pod Pricing Model: You optimize costs by paying for the granular consumption of each Pod, avoiding the wasted idle capacity of entire servers.
+
 ## 3.1 Comparing Virtual Nodes with Managed Nodes
 
 When creating a node pool in Oracle Container Engine for Kubernetes (OKE), you can choose between Managed Nodes or Virtual Nodes. Although both support running containerized applications, there are important differences in terms of management, scalability, networking, and costs.
