@@ -43,13 +43,16 @@
 
 # 7. Administering and Managing OKE Clusters 
 
-## 7.1 Managing Worker Node Capacity Types
-## 7.2 Using Custom Cloud-init Startup Scripts to Configure Managed Nodes
-## 7.3 Overview of Kubernetes Metrics Server
-## 7.4 Horizontal Pod Autoscaler in Kubernetes
-## 7.5 Vertical Pod Autoscaler in Kubernetes
-## 7.6 Updating Cluster to Newer Kubernetes Versions
-## 7.7 Configuring DNS Server for Kubernetes Clusters
+## 7.1 Supported Images and Shapes for Worker Nodes
+## 7.2 Understanding Network Connectivity for Pods in Worker Nodes – Part I
+## 7.3 Understanding Network Connectivity for Pods in Worker Nodes – Part II
+## 7.4 Managing Worker Node Capacity Types
+## 7.5 Using Custom Cloud-init Startup Scripts to Configure Managed Nodes
+## 7.6 Overview of Kubernetes Metrics Server
+## 7.7 Horizontal Pod Autoscaler in Kubernetes
+## 7.8 Vertical Pod Autoscaler in Kubernetes
+## 7.9 Updating Cluster to Newer Kubernetes Versions
+## 7.10 Configuring DNS Server for Kubernetes Clusters
 
 
 # 8. Security in Container Engine for Kubernetes
