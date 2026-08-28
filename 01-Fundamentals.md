@@ -82,7 +82,7 @@ The OCI DevOps Service is Oracle Cloud's solution for CI/CD (Continuous Integrat
 - **Deployment Strategies:** Support for blue-green, canary, and rolling updates to reduce risk and avoid downtime.
 - **Integration with OCI Services:** Works with VMs, Kubernetes, Functions, Vault, Artifact Repositories, and others.
 
-🧩 Available Instance Types
+Available Instance Types
 
 | Instance Type | Description |
 | :--- | :--- |
@@ -560,8 +560,8 @@ The layout specification defines how images and blobs are organized.
   - Contains runtime changes (additions, modifications, deletions).  
   - Is removed when the container is deleted.  
 
-👉 Multiple containers can be created from the same image, each with its own writable layer.  
-👉 Modified containers can be **repackaged into new images**, adding the writable layer as a new layer.  
+Multiple containers can be created from the same image, each with its own writable layer.\ 
+Modified containers can be **repackaged into new images**, adding the writable layer as a new layer.  
 
 ---
 
@@ -883,13 +883,13 @@ It solves the main challenges encountered when running microservices in distribu
 - Difficulty updating or rolling back containerized applications.
 - Scaling containers up or down according to demand.
 
-🚩 The Problem
+The Problem
 
 - Developers create applications in containers (as Jamal did).
 - They work well in test environments, but when they reach production, the operations team (Tricia) needs to handle hundreds of containers.
 - Managing this manually is unfeasible → need for automation.
 
-🎼 The Solution: Kubernetes
+The Solution: Kubernetes
 
 Kubernetes acts as an orchestra conductor:
 
@@ -898,13 +898,13 @@ Kubernetes acts as an orchestra conductor:
 - Monitors container health and replaces failed ones.
 - Automatically scales according to load.
 
-🖥️ Basic Architecture
+Basic Architecture
 
 - Master Node → Control component, responsible for maintaining the application's "desired state".
 - Worker Nodes → Machines that run the containers.
 - Pods → The smallest unit in Kubernetes, composed of one or more containers that work together.
 
-⚙️ Practical Example
+Practical Example
 
 - Tricia defines she wants to run:
   - 3 containers of microservice A
@@ -914,7 +914,7 @@ Kubernetes acts as an orchestra conductor:
 ➡ Kubernetes automatically distributes these pods to available worker nodes.\
 ➡ If a node fails, new pods are created on healthy nodes.
 
-🌟 Main Benefits of Kubernetes
+Main Benefits of Kubernetes
 
 - Self-healing → If a container fails, it's automatically recreated.
 - Automatic scaling → Adjusts resources according to workload.
@@ -922,13 +922,13 @@ Kubernetes acts as an orchestra conductor:
 - Resource efficiency → Optimizes cloud infrastructure usage.
 - Simplified automation → Complex operations can be done with a few commands.
 
-# 3. 📌 Kubernetes Architecture
+# 3. Kubernetes Architecture
 
 Kubernetes architecture consists of two main planes that work together to ensure cluster operation and scalability.
 
-### 🏗️ 1. Cluster Architecture
+### 1. Cluster Architecture
 
-#### 🔹 Control Plane
+#### Control Plane
 
 The Control Plane is the cluster management layer.
 While the Data Plane (Worker Nodes) runs applications, the Control Plane makes decisions and coordinates everything.
@@ -938,7 +938,7 @@ While the Data Plane (Worker Nodes) runs applications, the Control Plane makes d
 - kube-scheduler
 - kube-controller-manager
 
-#### 🔹 Data Plane (Worker Nodes)
+#### Data Plane (Worker Nodes)
 
 The Data Plane is the part of the cluster responsible for running applications.
 Worker nodes are virtual machines (VMs) or physical machines, managed in node pools in OKE.
@@ -955,7 +955,7 @@ Additionally, each node contains essential components:
 - Kube-proxy → handles networking and traffic balancing between pods and services.
 - Container Runtime (e.g., Docker, containerd) → executes containers.
 
-### 🧭 Deployment
+### Deployment
 
 - A cluster can contain one master node (Control Plane) and several worker nodes (Data Plane)
 - Can be deployed on-premises or on cloud providers, like Oracle Cloud Infrastructure (OCI)
@@ -1016,7 +1016,7 @@ Responsible for managing and orchestrating the cluster, ensuring that the curren
 - E.g.: in a MySQL cluster, only the primary pod receives writes, and secondary pods are synchronized.
 
 --- 
-### 🔑 Control Plane Components
+### Control Plane Components
 
 The Control Plane contains the main cluster management services:
 
@@ -1054,7 +1054,7 @@ The Control Plane contains the main cluster management services:
 
 --- 
 
-### 🔑 Worker Node Components
+### Worker Node Components
 
 Nodes execute pods and have three main services:
 
@@ -1070,9 +1070,9 @@ Nodes execute pods and have three main services:
 - Responsible for executing containers.
 - Kubernetes supports OCI-compatible runtimes: Docker, CRI-O, rkt.
 
-# 5. 📌 Kubernetes Features
+# 5. Kubernetes Features
 
-⚙️ Kubernetes Features
+Kubernetes Features
 
 Kubernetes offers various advanced features for managing containerized applications:
 
