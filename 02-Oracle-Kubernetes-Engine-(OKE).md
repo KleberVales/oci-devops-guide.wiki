@@ -97,7 +97,7 @@ Before understanding Virtual Nodes, it's important to remember how Managed Nodes
   - Container Runtime (CRI-O or containerd).
 - Allow custom configurations (e.g., GPUs, NVMe, ARM/x86), but require technical knowledge and constant maintenance.
 
-## 1.6 Connecting to Managed Nodes Using SSH
+## 1.3 Connecting to Managed Nodes Using SSH
 
 During a Kubernetes cluster's lifecycle, you may need to access worker nodes for tasks such as maintenance, configuration inspection, log collection, or troubleshooting. This access should be enabled when needed and disabled after use, ensuring security.
 
