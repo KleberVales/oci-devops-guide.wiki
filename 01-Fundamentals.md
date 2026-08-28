@@ -922,11 +922,11 @@ Main Benefits of Kubernetes
 - Resource efficiency → Optimizes cloud infrastructure usage.
 - Simplified automation → Complex operations can be done with a few commands.
 
-# 3. Kubernetes Architecture
+## 3.2 Kubernetes Architecture
 
 Kubernetes architecture consists of two main planes that work together to ensure cluster operation and scalability.
 
-### 1. Cluster Architecture
+### Cluster Architecture
 
 #### Control Plane
 
@@ -962,29 +962,29 @@ Additionally, each node contains essential components:
 
 Responsible for managing and orchestrating the cluster, ensuring that the current state of resources matches the desired state. It includes components such as:
 
-# 4. Kubernetes Components
+## 3.4 Kubernetes Components
 
 ### Application in the cluster (logical objects)
 
-#### 2. Pod
+#### Pod
 - Basic unit of Kubernetes.
 - Groups containers, storage, and network IP.
 - Usually contains one main container, but can have sidecars (e.g., logs, proxy).
 - Each pod has a private IP, but they are ephemeral → if they die, they get a new IP.
 
-#### 3. Service
+#### Service
 - Creates a stable endpoint to access pods that constantly change IP.
 - Service types:
     - ClusterIP → Default, accessible only within the cluster.
     - NodePort → Exposes the service via node IP + fixed port.
     - LoadBalancer → Creates an external load balancer (e.g., OCI Load Balancer).
 
-#### 4. Ingress
+#### Ingress
 - Controls external traffic routing to multiple services.
 - Allows mapping domains and routes (e.g., /placeorder → Service A, /cancelorder → Service B).
 - Supports secure protocols (HTTPS) and multiple services under the same IP.
 
-#### 5. Deployment
+#### Deployment
 - Kubernetes object for managing pod replicas.
 - Allows:
    - Automatic pod creation and updates.
@@ -992,22 +992,22 @@ Responsible for managing and orchestrating the cluster, ensuring that the curren
    - Rolling back to previous versions.
    - Rolling updates without downtime.
 
-#### 6. ConfigMap
+#### ConfigMap
 - Stores configuration variables in key-value format.
 - Avoids the need to rebuild images when a config changes.
 - E.g.: Database URLs, environment variables.
 
-#### 7. Secret
+#### Secret
 - Similar to ConfigMap, but for sensitive data.
 - E.g.: passwords, tokens, SSH keys.
 - Stored in base64 format and used with cluster encryption.
 
-#### 8. Volumes
+#### Volumes
 - Allow data persistence, since pods are ephemeral.
 - Data stored in volumes survives pod restarts.
 - Used, for example, in databases.
 
-#### 9. StatefulSets
+#### StatefulSets
 - Used for stateful applications, like MySQL, PostgreSQL, Oracle DB.
 - Guarantees:
   - Stable network identifiers.
@@ -1016,26 +1016,27 @@ Responsible for managing and orchestrating the cluster, ensuring that the curren
 - E.g.: in a MySQL cluster, only the primary pod receives writes, and secondary pods are synchronized.
 
 --- 
+
 ### Control Plane Components
 
 The Control Plane contains the main cluster management services:
 
-#### 1. API Server
+#### API Server
 
   - Entry point for all external requests (kubectl, REST API).
   - Authenticates and routes calls to other internal components.
 
-#### 2. etcd
+#### etcd
 
   - Key-value database that stores the entire cluster state.
   - Stores configs, metrics, and metadata of pods, services, and deployments.
 
-#### 3. Kube-scheduler
+#### Kube-scheduler
 
   - Responsible for allocating pods to nodes.
   - Analyzes resource limits, availability, and requirements declared in the YAML manifest.
 
-#### 4. Controller Manager
+#### Controller Manager
 
 - Runs various controllers that monitor cluster state:
   - Replication Controller
@@ -1046,7 +1047,7 @@ The Control Plane contains the main cluster management services:
   - Job Controller
 - Corrects discrepancies between current state and desired state.
 
-#### 5. Cloud Controller Manager
+#### Cloud Controller Manager
 
 - Introduced in Kubernetes 1.6 (still in alpha phase).
 - Allows direct integration with cloud providers (like OCI, AWS, GCP).
@@ -1058,19 +1059,19 @@ The Control Plane contains the main cluster management services:
 
 Nodes execute pods and have three main services:
 
-#### 1. Kubelet
+#### Kubelet
 - Manages pods within the node.
 - Ensures that containers defined in manifests are running and healthy.
 
-#### 2. Kube-proxy
+#### Kube-proxy
 - Acts as network proxy and internal load balancer.
 - Ensures communication between pods and also between pods and services.
 
-#### 3. Container Runtime
+#### Container Runtime
 - Responsible for executing containers.
 - Kubernetes supports OCI-compatible runtimes: Docker, CRI-O, rkt.
 
-# 5. Kubernetes Features
+## 3.5 Kubernetes Features
 
 Kubernetes Features
 
@@ -1089,20 +1090,20 @@ Kubernetes offers various advanced features for managing containerized applicati
 - Volume Management → ensures data persistence even if pods are restarted.
 - Resource Usage Monitoring → monitors CPU, memory consumption and associated costs.
 
-# 6. Kubernetes Basic Commands
+## 3.6 Kubernetes Basic Commands
 
 When working with Kubernetes, we mainly use the kubectl command-line tool.
 With it, you can interact with the cluster, inspect resources, create or remove objects, and perform maintenance operations.
 
 Here are the most used basic commands:
 
-1. Cluster Information
+Cluster Information
 
 - kubectl version → shows client and server Kubernetes version.
 - kubectl cluster-info → displays information about the running cluster.
 - kubectl get nodes → lists all cluster nodes and their status.
 
-2. Working with Pods
+Working with Pods
 
 - kubectl get pods → lists pods running in the default namespace.
 - kubectl get pods -n <namespace> → lists pods in a specific namespace.
@@ -1111,7 +1112,7 @@ Here are the most used basic commands:
 - kubectl exec -it <pod-name> -- /bin/sh → accesses pod interactive terminal.
 - kubectl delete pod nginx-pod
 
-3. Working with Deployments
+Working with Deployments
 
 - kubectl get deployments → lists existing deployments.
 - kubectl create deployment <name> --image=<image> → creates a simple deployment.
@@ -1119,24 +1120,24 @@ Here are the most used basic commands:
 - kubectl rollout status deployment/<name> → checks update status.
 - kubectl rollout undo deployment/<name> → undoes the last update.
 
-4. Working with Services
+Working with Services
 
 - kubectl get services → lists configured services.
 - kubectl expose deployment <name> --type=NodePort --port=80 → exposes a deployment as a service.
 
-5. Working with Configurations and YAML Files
+Working with Configurations and YAML Files
 
 - kubectl apply -f <file.yaml> → applies configuration defined in a YAML file.
 - kubectl delete -f <file.yaml> → removes resource defined in the file.
 - kubectl get all → lists all resources in the current namespace.
 
-6. Namespaces
+Namespaces
 
 - kubectl get namespaces → lists all namespaces.
 - kubectl create namespace <name> → creates a new namespace.
 - kubectl delete namespace <name> → removes a namespace.
 
-7. Debugging
+Debugging
 
 - kubectl describe <resource> <name> → shows detailed information about a resource.
 - kubectl top pods → displays CPU and memory usage per pod (requires metrics-server).
