@@ -164,42 +164,42 @@ This architecture illustrates how to combine microservices, containerization, se
 
 ## 2.1 Microservices Architecture: Overview
 
-### 2.1.1 What are Microservices
+### What are Microservices
 
 - A development approach that divides an application into independent components, communicating via APIs.
 - Each service can be developed, tested, and deployed autonomously.
 - Allows using different languages within the same application (e.g., Node.js, Python, Java).
 
-## Main Characteristics
+#### Main Characteristics
 
 - **Loosely coupled**: Changes in one service don't impact others.
 - **Scalability**: Each microservice can be scaled individually.
 - **Resilience**: Failures in one service don't bring down the entire application.
 - **Maintainability**: Easy to update or replace just one part.
 
-## Typical Architecture
+#### Typical Architecture
 
 - **API Layer**: Entry point for external requests.
 - **Logic Layer**: Focus on specific business tasks, potentially using different languages.
 - **Data Store Layer**: Each microservice can have its own database.
 - **Containerization**: Services run in containers (typically managed by Kubernetes).
 
-## Microservices vs Monolithic
+#### Microservices vs Monolithic
 
 - **Monolithic**: Entire application as a single block, difficult to scale, maintain, and resilient to failures.
 - **Microservices**: Independent, flexible, scalable, with greater reuse via APIs.
 
-## Communication Between Microservices
+#### Communication Between Microservices
 
 - Can be synchronous (HTTP, gRPC) or asynchronous (messaging like Kafka, RabbitMQ via AMQP).
 - Can be for one receiver (command pattern) or multiple receivers (event-driven).
 - Binary protocols like gRPC are efficient for internal communication.
 
-# 2. Design Methodology of Microservices
+## 2.2 Design Methodology of Microservices
 
 The Design Methodology of Microservices describes the principles, practices, and methodologies that guide the creation of microservices-based applications, focusing on scalability, resilience, and autonomy.
 
-## 12-Factor App Methodology
+### 12-Factor App Methodology
 
 One of the most used methodologies in microservices design is the 12-Factor App, created by Heroku in 2011. It defines 12 principles that directly align with the microservices philosophy:
 
@@ -216,7 +216,7 @@ One of the most used methodologies in microservices design is the 12-Factor App,
 11. **Logs** – Logs should be treated as centralized streams for monitoring and observability.
 12. **Admin Processes** – Administrative tasks (e.g., data cleanup, A/B testing) should be separated from the main app.
 
-## Benefits of Microservices Design
+### Benefits of Microservices Design
 
 - **Low coupling**: Components can be changed or replaced independently.
 - **Horizontal scalability**: Allows adding service instances on demand.
@@ -224,7 +224,7 @@ One of the most used methodologies in microservices design is the 12-Factor App,
 - **Simplified security and monitoring**: Isolation per service.
 - **Autonomous teams**: Each team can be responsible for a specific microservice.
 
-## Challenges of Microservices Design
+### Challenges of Microservices Design
 
 - **Architectural complexity**: Dozens or hundreds of services need to communicate.
 - **Higher costs**: Robust infrastructure required (containers, orchestration, monitoring).
@@ -232,23 +232,23 @@ One of the most used methodologies in microservices design is the 12-Factor App,
 - **Complex global testing**: Integration of multiple services is challenging.
 - **Requires organizational maturity**: Agile and DevOps culture are important prerequisites.
 
-## Conclusion
+### Conclusion
 
 Microservices design, based on methodologies like the 12-Factor App, is highly advantageous for companies with complex systems or requiring high scalability. However, adoption requires planning, infrastructure investment, and teams mature in DevOps and agile culture.
 
-# 3. Introduction to Containerization
+## 2.3 Introduction to Containerization
 
 Containerization is a modern form of virtualization that allows running applications in isolated environments called containers, all sharing the same underlying operating system. The heart of this technology is the container engine, which acts as the runtime environment, managing container creation, deployment, and execution.
 
 A container can be compared to a digital suitcase that carries everything an application needs to run: binaries, libraries, configuration files, and dependencies. This encapsulation ensures the application is portable and environment-independent, running the same way on bare metal, virtual machines, or cloud platforms.
 
-## Containerization vs. Virtualization
+### Containerization vs. Virtualization
 
 - **Traditional virtualization**: Each virtual machine (VM) contains a complete operating system, generating higher resource consumption. It's like having several independent houses on the same plot, each with its own structure.
 
 - **Containerization**: All containers share the same operating system kernel but have their own isolated spaces. It's like a building where each floor represents a container: separated, but still using the same infrastructure. This makes containers lighter, faster, and more efficient.
 
-## Benefits of Containerization
+### Benefits of Containerization
 
 - **Portability**: Containers run uniformly in any environment.
 - **Agility**: Applications start quickly and can be moved easily.
@@ -257,11 +257,11 @@ A container can be compared to a digital suitcase that carries everything an app
 - **Simplified management**: Orchestration tools like Kubernetes (OKE in Oracle Cloud) automate tasks like deployment, scaling, and monitoring.
 - **Security**: Isolation and well-defined permissions reduce attack risks.
 
-# 4. Docker Component
+## 2.4 Docker Component
 
 Docker is an essential platform for containerization, composed of several components that work together to manage images, containers, networks, and volumes. Understanding this architecture is fundamental to using Docker efficiently.
 
-## Main Docker Components
+### Main Docker Components
 
 - **Docker Client**
   The interface through which developers or DevOps professionals interact with Docker. The client sends commands (like docker run, docker ps, docker stop) to the Docker Daemon. This communication happens via REST APIs and can be local or remote.
@@ -275,7 +275,7 @@ Docker is an essential platform for containerization, composed of several compon
   - **Private**: Can be created and hosted, for example, in Oracle Cloud Infrastructure Registry (OCIR).
   Within the registry, there are repositories that store one or more versions of the same image.
 
-## Containers vs. Virtual Machines
+### Containers vs. Virtual Machines
 
 - **Virtual Machines (VMs)**
   - Each VM runs a complete operating system (guest OS).
@@ -293,7 +293,7 @@ Docker is an essential platform for containerization, composed of several compon
 
 In summary, containers offer a more agile and efficient solution than VMs in modern development and production scenarios.
 
-## Essential Docker Commands
+### Essential Docker Commands
 
 - `docker run <image>` → Creates and runs a container.
 - `docker start <id|name>` → Starts a stopped container.
@@ -305,26 +305,27 @@ In summary, containers offer a more agile and efficient solution than VMs in mod
 - `docker inspect <id|name>` → Displays container details.
 - `docker rm <id|name>` → Removes a container.
 
-## Conclusion
+### Conclusion
 
 Docker combines client, daemon, and registries to simplify the container lifecycle. It overcomes the limitations of traditional virtual machines, offering a lightweight, fast, and highly portable solution, essential for microservices and DevOps environments.
 
-# 6. Working with Docker Images
+## 2.5 Working with Docker Images
 
-## Introduction
+### Introduction
+
 In this lesson, we learned about **Dockerfiles** and the main commands used to create and manage Docker images.  
 A **Dockerfile** is a text file that defines a Docker image, describing step by step how it will be built. This allows creating custom environments to meet specific project needs.
 
 ---
 
-## Dockerfile
+### Dockerfile
 
-### What is a Dockerfile?
+#### What is a Dockerfile?
 - A **Dockerfile** contains instructions for creating a custom Docker image.
 - Essential when existing images don't meet project needs or require different runtime requirements.
 - Serves as a **sequential definition** of the image construction.
 
-### Main Dockerfile Instructions
+#### Main Dockerfile Instructions
 - **FROM**: Starting point of the image (can be `scratch` or an existing base image).
 - **RUN**: Executes commands during image build.
 - **WORKDIR**: Defines the working directory inside the image.
@@ -337,7 +338,7 @@ A **Dockerfile** is a text file that defines a Docker image, describing step by 
 
 ---
 
-## Main Docker Commands for Images
+### Main Docker Commands for Images
 
 - **Baixar imagem do Docker Hub**  
   ```bash
@@ -375,15 +376,15 @@ A **Dockerfile** is a text file that defines a Docker image, describing step by 
   docker rmi <image-name>
   ```
 
-# 8. Introduction to Oracle Cloud Infrastructure Registry OCIR
+## 2.6 Introduction to Oracle Cloud Infrastructure Registry OCIR
 
-## What is OCIR?
+### What is OCIR?
 
 Oracle Cloud Infrastructure Registry (OCIR) is a fully managed container registry provided by Oracle.
 It allows developers to store, manage, and share container images in a secure and scalable environment.
 OCIR supports both private and public registries and is fully compliant with Open Container Initiative (OCI) standards, ensuring compatibility with Docker and Kubernetes ecosystems.
 
-## Key Features and Benefits
+### Key Features and Benefits
 
 - **Scalable and Highly Available**: Built on OCI's resilient infrastructure.
 - **Private and Public Access**: Control image visibility as needed.
@@ -396,7 +397,7 @@ OCIR supports both private and public registries and is fully compliant with Ope
 - **Repository Quotas**: Up to 500 repositories per region, 500GB total storage, and 100,000 images per repository.
 - **Anywhere Access**: Work with container CLI locally, on-premises, or from the cloud.
 
-## Core Concepts
+### Core Concepts
 
 - **Image**: A read-only template with instructions for creating a container, including application code and dependencies.
 - **Repository**: A named collection of related images, often representing different versions of the same application.
@@ -406,7 +407,7 @@ OCIR supports both private and public registries and is fully compliant with Ope
 - **Registry Identifier**: Combination of region key and tenancy namespace (e.g., iad.ocir.io/namespace).
 - **Image Path**: Full path to a specific image, including repository name and tag (e.g., iad.ocir.io/namespace/myapp:latest).
 
-### Example
+#### Example
 
 Suppose you have a repository named project01/acme-web-app in the Ashburn region (iad), with tenancy namespace abc123xyz.
 
@@ -416,7 +417,7 @@ The fully qualified image path would be:
 iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 ```
 
-# 9. Managing OCIR
+## 2.7 Managing OCIR
 
 ## Introduction
 **Oracle Cloud Infrastructure Registry (OCIR)** can be managed in three main ways:
@@ -426,7 +427,7 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 
 ---
 
-## 1. Repository Management
+### 1. Repository Management
 - It's possible to **create an empty repository** in a compartment, with a unique name across the entire tenancy.  
 - There is a **repository limit per region**.  
 - Repositories can be **moved between compartments**, either for billing or access control reasons.  
@@ -434,9 +435,9 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 
 ---
 
-## 2. Image Management
+### 2. Image Management
 
-### Basic Operations
+#### Basic Operations
 - **View images** via OCI Console or with `docker images` after logging into OCIR.  
 - **Push images**:
   1. Use `docker tag` to create a copy of the local image with the full OCIR repository path.  
@@ -445,11 +446,11 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
   - Login to OCIR with **auth token**.  
   - Execute `docker pull <image-path>`.  
 
-### Image Deletion
+#### Image Deletion
 - Images can be **deleted** and recovered for up to **48 hours**. After that, removal is permanent.  
 - It's possible to **remove only tags** (untagging), without deleting the image.  
 
-### Retention Policies
+#### Retention Policies
 - Define automatic deletion criteria, such as:
   - Images not used for X days.  
   - Images without specific tags.  
@@ -461,7 +462,7 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 
 ---
 
-## 3. Integration with Kubernetes
+### 3. Integration with Kubernetes
 - During deployment, specify in the **application manifest**:  
   - The image, repository, and credentials.  
 - For images in OCIR:
@@ -470,22 +471,22 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 
 ---
 
-## 4. Security Management
+### 4. Security Management
 
-### IAM Policies
+#### IAM Policies
 - Access control via **users and groups** with policies for **inspect, read, use and manage** on repositories.  
 - Before performing push/pull, it's necessary to:  
   - Have an **OCI username**.  
   - Have a valid **auth token**.  
 
-### Image Vulnerability Scanning
+#### Image Vulnerability Scanning
 - OCIR can **scan images** against known vulnerabilities (CVE databases).  
 - Uses the **OCI Vulnerability Scanning Service (VSS)** and REST API.  
 - Need to configure IAM policies to allow VSS reading on repositories and compartments.  
 
 ---
 
-## 5. Prerequisites for using OCIR
+### 5. Prerequisites for using OCIR
 - Tenancy must be **subscribed to a region** that has OCIR.  
 - Have access to **Docker CLI** locally.  
 - User must belong to a group with adequate policies (or admin).  
@@ -493,14 +494,14 @@ iad.ocir.io/abc123xyz/project01/acme-web-app:4.6.3
 
 ---
 
-## Conclusion
+### Conclusion
 - OCIR allows **storing, managing and protecting Docker images** in OCI.  
 - Supports **retention policies**, **vulnerability scanning** and **direct integration with OKE (Kubernetes)**.  
 - With proper IAM Policies, it's possible to ensure **security and governance** in the image lifecycle.  
 
-# 11. OCIR Images Concepts
+## 2.8 OCIR Images Concepts
 
-## Introduction
+### Introduction
 Before understanding **images in OCIR (Oracle Cloud Infrastructure Registry)**, it's important to know about the **Open Container Initiative (OCI)**.  
 - Created in **June 2015** by Docker and other industry leaders.  
 - Objective: **create open industry standards** for container formats and runtimes.  
@@ -512,7 +513,7 @@ The OCI specification is divided into two parts:
 
 ---
 
-## OCI Image Specification
+### OCI Image Specification
 The **Image Spec** defines how to create an OCI image. Includes:  
 - **Image Manifest** → describes image configuration and layers for a specific OS/architecture.  
 - **File System Serialization** → describes filesystem changes (adding/removing files) in the form of layers.  
@@ -520,7 +521,7 @@ The **Image Spec** defines how to create an OCI image. Includes:
 
 ---
 
-## OCI Runtime Specification
+### OCI Runtime Specification
 The **Runtime Spec** defines how to run the image as a container.  
 Main responsibilities:  
 - Image management.  
@@ -528,7 +529,7 @@ Main responsibilities:
 - Container creation and execution.  
 - Container resource management.  
 
-### Runtime Examples
+#### Runtime Examples
 - **containerd** → manages the entire container lifecycle (CNCF project).  
 - **rkt** → container engine for Cloud Native environments.  
 - **CRI-O** → implementation of Kubernetes runtime interface, compatible with OCI.  
@@ -538,7 +539,7 @@ Some runtimes (e.g., *rkt*) execute all tasks; others (e.g., *containerd*) use l
 
 ---
 
-## OCI Image Layout
+### OCI Image Layout
 The layout specification defines how images and blobs are organized.  
 - Directory structure separated by hash algorithms.  
 - Support for multiple transports: **tar/zip, NFS, HTTP, FTP, rsync**.  
@@ -549,7 +550,7 @@ The layout specification defines how images and blobs are organized.
 
 ---
 
-## Layers in Images
+### Layers in Images
 - An **OCI image** is composed of:  
   - **Image Manifest** + **Image Config** + **Layers**.  
 - **Layers**:  
@@ -565,13 +566,13 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## OCIR and Image Management
+### OCIR and Image Management
 - After **push to OCIR**, it's possible to view **layers and image details**.  
 - This facilitates identifying the correct image or removing those no longer needed.  
 
 ---
 
-## High-Level Workflow
+### High-Level Workflow
 1. Developer creates a **Dockerfile** with steps to build the image.  
 2. Use `docker build` to generate the image.  
 3. The image is sent (**push**) to **OCIR**.  
@@ -582,21 +583,21 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## Conclusion
+### Conclusion
 - **Images in OCIR** follow the open standards of **OCI**.  
 - **Layer-based** structure improves efficiency and reuse.  
 - OCIR acts as a **secure and centralized repository** for managing Docker images compatible with OCI specification.  
 
-# 16. Introduction to Container Instance
+## 2.9 Introduction to Container Instance
 
-## Initial Scenario
+### Initial Scenario
 - Alex wants to test his containerized applications without needing to use **OKE (Oracle Kubernetes Engine)**, as the project doesn't require large scale.  
 - The applications are **isolated web apps** or **RESTful APIs**.  
 - He's looking for a **simple, fast, and secure** solution, without needing to manage servers.  
 
 ---
 
-## Traditional Alternative (and Problem)
+### Traditional Alternative (and Problem)
 - Provision a **VM**, install a container runtime, and run the application.  
 - However, this generates **operational complexity**:  
   - VM management.  
@@ -605,7 +606,7 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## Solution: OCI Container Instances
+### Solution: OCI Container Instances
 - Fastest and most **direct way** to run containers.  
 - **No need to manage infrastructure** – just provide the container image.  
 - Oracle manages:  
@@ -615,30 +616,30 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## Security and Isolation
+### Security and Isolation
 - **Hypervisor-level isolation**.  
 - Doesn't share **OS kernel**, **CPU** or **memory** with other instances.  
 - Reduces **attack surface** and increases security.  
 
 ---
 
-## Main Benefits
+### Main Benefits
 - Flexibility and scalability.  
 - On-demand execution, without needing pre-provisioned infrastructure.  
 - Ideal for containerized cloud workloads requiring **simplicity and agility**.  
 
-# 17. Features and Use Cases of Container Instances
+## 2.10 Features and Use Cases of Container Instances
 
-## Key Features
+### Key Features
 
-### 1. Serverless Experience
+#### 1. Serverless Experience
 - Containers run on **serverless compute**, optimized for container workloads.  
 - Underlying infrastructure fully **managed and hardened by OCI**.  
 - No need to provision, patch, or manage servers.  
 
 ---
 
-### 2. Simple, Pay-Per-Use Pricing
+#### 2. Simple, Pay-Per-Use Pricing
 - Pay only for **CPU and memory resources** allocated to the instance.  
 - Price equal to regular compute instances.  
 - **No additional costs** for serverless platform operations.  
@@ -646,7 +647,7 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-### 3. Simplicity, Speed and Flexibility
+#### 3. Simplicity, Speed and Flexibility
 - Easy execution with few parameters via **CLI, API or OCI Console**.  
 - Flexible configuration:  
   - Choice of **shape** (E3 or E4 Flex).  
@@ -656,7 +657,7 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-### 4. Maximum CPU and Memory
+#### 4. Maximum CPU and Memory
 - It's possible to allocate **all CPU and memory resources of the shape** to the instance.  
 - Supports intensive workloads:  
   - Up to **64 cores (~128 vCPU)**.  
@@ -664,13 +665,13 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-### 5. OCI-Compliant
+#### 5. OCI-Compliant
 - Support for **Open Container Initiative (OCI)** container images.  
 - Integration with **OCI Container Registry**.  
 
 ---
 
-### 6. Security, Networking, and Observability
+#### 6. Security, Networking, and Observability
 - **Strong Isolation**:  
   - Dedicated instance, with strong isolation (no kernel, CPU or memory sharing).  
   - Enhanced security without performance loss.  
@@ -689,7 +690,7 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## Use Cases
+### Use Cases
 
 - **Running containerized workloads without Kubernetes**.  
 - **Short-lived tasks**:  
@@ -714,7 +715,7 @@ Modified containers can be **repackaged into new images**, adding the writable l
 
 ---
 
-## Wrap Up
+### Wrap Up
 OCI Container Instances offer:
 - Serverless, fast, and secure execution.  
 - Pay-per-use, no extra costs.  
@@ -722,24 +723,24 @@ OCI Container Instances offer:
 - Strong security, integrated networking, and native monitoring.  
 - Various use cases, from simple applications to intensive workloads.  
 
-# 18. Working with Container Instance - I
+## 2.11 Working with Container Instance - I
 
-## IAM Policies for Container Instances
+### IAM Policies for Container Instances
 
-### Resource Types
+#### Resource Types
 - **compute-container-instances**  
 - **compute-containers**  
 - Can also be used as **aggregate resource type**: `compute-container-family`.  
 
 ---
 
-### Levels of Access and Permissions
+#### Levels of Access and Permissions
 - **Inspect** → inspection permission only.  
 - **Read** → includes *inspect* + read.  
 - **Use** → includes *inspect, read, update, start, stop, restart*.  
 - **Manage** → includes **all** available permissions.  
 
-#### Permission Prefixes
+##### Permission Prefixes
 - For **compute-container-instances** → `compute_container_instance_<permission>`  
   - Example: `compute_container_instance_inspect`.  
 - For **compute-containers** → `compute_container_<permission>`  
@@ -747,9 +748,9 @@ OCI Container Instances offer:
 
 ---
 
-### Policy Syntax and Examples
+#### Policy Syntax and Examples
 
-#### Example 1 – Allow full container instance management
+##### Example 1 – Allow full container instance management
 ```text
 Allow group <UserGroup> to manage compute-container-family in compartment ABC
 Allow group <UserGroup> to use virtual-network-family in compartment ABC
@@ -757,12 +758,12 @@ Allow group <UserGroup> to read repos in tenancy
 
 ```
 
-#### Example 2 – Control access via Network Security Groups
+##### Example 2 – Control access via Network Security Groups
 ```text
 Allow group ContainerInstanceLaunchers to use network-security-groups in compartment ABC
 ```
 
-#### Example 3 – Allow access to private registries
+##### Example 3 – Allow access to private registries
 
 1. Create a Dynamic Group:
 
@@ -778,11 +779,11 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ```
 
-# 19. Working with Container Instance - II
+## 2.12 Working with Container Instance - II
 
-## Container Instance Creation Wizard
+### Container Instance Creation Wizard
 
-### Networking
+#### Networking
 - Configure the instance network details:  
   - Choose **VCN** and **subnet** (existing, new, or via OCID).  
   - Possibility to assign **public IPv4** if the subnet is public → internet access.  
@@ -793,7 +794,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-### Advanced Options
+#### Advanced Options
 - **Graceful shutdown timeout** → time for the OS to shut down before powering off.  
 - **Container restart policy**:  
   - **Always** → always restarts (useful for critical services).  
@@ -803,13 +804,13 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Configuring Containers
+### Configuring Containers
 
-### Identification
+#### Identification
 - Container name (doesn't need to be unique, each container is identified by **OCID**).  
 - **Avoid sensitive information** in the name.  
 
-### Container Image
+#### Container Image
 - **Source options**:  
   - **OCI Container Registry (OCIR)** → repository managed by Oracle.  
   - **External Registry** (e.g., Docker Hub).  
@@ -817,7 +818,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
     - Authentication: *None, Basic, or OCI Vault Secret*.  
 - **Vault Secrets** → recommended for secure credentials in private registries.  
 
-### Environment Variables
+#### Environment Variables
 - Customize container behavior.  
 - Examples:  
   - `NGINX_PORT` to adjust port.  
@@ -825,7 +826,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Container Resources
+### Container Resources
 - **By default**, containers can use all available instance resources.  
 - To limit resources:  
   - Enable **resource throttling**.  
@@ -833,7 +834,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Startup Options
+### Startup Options
 - Additional configurations:  
   - **Working directory**.  
   - **Command**.  
@@ -842,7 +843,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Security Tab
+### Security Tab
 - **Read-only root filesystem** → prevents writing to root FS.  
 - **Run as non-root user** → executes with defined UID/GID (1–65535).  
   - UID **cannot be 0** (root).  
@@ -852,7 +853,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Important Notes (Good to Know)
+### Important Notes (Good to Know)
 - **IAM Policies** must be correctly configured for users/groups.  
 - It's possible to create up to **60 containers per instance**.  
 - Supported operations: **start, stop, restart**.  
@@ -862,7 +863,7 @@ Allow dynamic-group <DynamicGroupName> to read repos in tenancy
 
 ---
 
-## Conclusion
+### Conclusion
 - In this second part, we explored the detailed creation and configuration of container instances in OCI:  
   - Network, advanced options, restart policies.  
   - Container configuration (image, variables, resources, startup and security).  
