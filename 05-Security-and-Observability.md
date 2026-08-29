@@ -221,7 +221,7 @@ OCI Vault can be directly integrated with various Oracle Cloud services for data
 - Kubernetes Secrets in OKE clusters
 - Autonomous Container Databases
 
-📌 Important: Integration is regional, meaning resources must use keys from a Vault located in the same region.
+Important: Integration is regional, meaning resources must use keys from a Vault located in the same region.
 
 ### 2. Oracle-Managed Encryption vs. Vault
 
@@ -239,14 +239,16 @@ OCI Vault can be directly integrated with various Oracle Cloud services for data
 
 ### 4. How Encryption Works with Vault
 
-🔐 Encryption Process:
+Encryption Process:
+
 - The service (e.g., Object Storage) requests a data key.
 - This key is encrypted with the Vault’s master key.
 - The data key is used to encrypt the content (e.g., log file).
 - Both the encrypted content and encrypted data key are stored.
 - The plaintext data key is immediately removed from memory.
 
-🔓 Decryption Process:
+Decryption Process:
+
 - The service sends the encrypted data key to the Vault.
 - The Vault decrypts it using the master key.
 - The plaintext data key is returned to the service.
@@ -254,11 +256,12 @@ OCI Vault can be directly integrated with various Oracle Cloud services for data
 - The key is again removed from memory after use.
 
 ### 5. Security and Control
+
 - The Vault is protected by FIPS 140-2 Level 3 compliant HSMs.
 - Access to the Vault and keys is controlled via OCI IAM Policies, which can be restricted by service, user, or specific key.
 - No OCI service has direct access to plaintext data keys — they are always retrieved on demand and discarded after use.
 
-### ✅ Benefits of Vault Integration
+### Benefits of Vault Integration
 
 Benefit | Description
 -- | --
@@ -301,18 +304,18 @@ Allow group adm-admins to manage adm-work-requests in compartment <nome>
 
 ### 3. Steps to Configure Vulnerability Audit with ADM
 
-🧩 Step 1: Configure IAM Policies  
+Step 1: Configure IAM Policies\  
 Create policies to allow groups to manage ADM resources.
 
-📚 Step 2: Create Knowledge Base  
+Step 2: Create Knowledge Base\  
 Access the ADM service in the OCI Console.  
 
 Click on **Create Knowledge Base**, name it, and confirm.
 
-🚀 Step 3: Create DevOps Project and Pipeline  
+Step 3: Create DevOps Project and Pipeline\  
 Create a DevOps project and configure the build pipeline.
 
-🔍 Step 4: Add Vulnerability Audit Stage  
+Step 4: Add Vulnerability Audit Stage  
 - In the `build_spec.yaml` file, add a stage with:
    - type: vulnerability_audit
    - buildType: Maven
